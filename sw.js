@@ -4,7 +4,7 @@
    - Dish and drink photos: cache first (the hashed .webp files never change).
    - Fonts and the other images: served from cache, refreshed in the background.
    - /api, /admin and anything that is not a GET are never touched. */
-const VERSION = 'v43';
+const VERSION = 'v44';
 const PAGES = 'bh-pages-' + VERSION;
 const IMAGES = 'bh-img-' + VERSION;
 const STATIC = 'bh-static-' + VERSION;
@@ -78,7 +78,7 @@ async function pageStrategy(request, event) {
   const network = fetch(request);
   try {
     const res = await withTimeout(network, NETWORK_TIMEOUT);
-    if (res && res.ok) event.waitUntil(cache.put(key, res.clone()));
+    if (res && res.ok && !/no-store|private/i.test(res.headers.get('Cache-Control') || '')) event.waitUntil(cache.put(key, res.clone()));
     return res;
   } catch (err) {
     const cached = await cache.match(key);
@@ -125,12 +125,12 @@ self.addEventListener('fetch', (event) => {
     return;
   }
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/admin')) return;
+  if (/^\/(?:api|admin|festiveseason|thank-you)(?:\/|$)/i.test(url.pathname)) return;
   // hero scroll frames (273 files): browser HTTP cache only, so they never push dish photos out of the image cache
   if (url.pathname.startsWith('/hero-seq/')) return;
 
   // pages
-  if (request.mode === 'navigate') {
+  if (request.mode === 'navigate' && PAGE_PATH.test(url.pathname)) {
     event.respondWith(pageStrategy(request, event));
     return;
   }
@@ -171,7 +171,8 @@ self.addEventListener('push', (e) => {
 
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
-  const target = new URL((e.notification.data && e.notification.data.url) || '/menu/?source=app', self.location.origin).href;
+  let target = new URL('/menu/?source=app', self.location.origin).href;
+  try { const candidate = new URL((e.notification.data && e.notification.data.url) || target, self.location.origin); if (candidate.origin === self.location.origin && candidate.protocol === 'https:') target = candidate.href; } catch (_) {}
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
     for (const c of list) {
       if (new URL(c.url).origin === self.location.origin && 'navigate' in c) return c.navigate(target).then((w) => w && w.focus());

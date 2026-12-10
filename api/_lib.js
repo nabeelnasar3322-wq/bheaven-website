@@ -26,12 +26,27 @@ function makeSession() {
 }
 function readCookie(req, name) {
   const m = (req.headers.cookie || '').split(/;\s*/).find((c) => c.startsWith(name + '='));
-  return m ? decodeURIComponent(m.slice(name.length + 1)) : '';
+  try { return m ? decodeURIComponent(m.slice(name.length + 1)) : ''; } catch (_) { return ''; }
+}
+function trustedMutation(req) {
+  const h = req.headers || {};
+  if (['cross-site','same-site'].includes(h['sec-fetch-site'])) return false;
+  if (!h.origin) return true; // legacy non-browser clients; still require authentication
+  const allowed = new Set(['https://bheavendubai.com', 'https://www.bheavendubai.com']);
+  for (const k of ['VERCEL_URL','VERCEL_BRANCH_URL','VERCEL_PROJECT_PRODUCTION_URL']) {
+    const host = process.env[k];
+    if (host && /^[a-z0-9.-]+\.vercel\.app$/i.test(host)) allowed.add('https://' + host.toLowerCase());
+  }
+  return allowed.has(h.origin);
 }
 function isAuthed(req) {
+  if (!['GET','HEAD'].includes(req.method || 'GET') && !trustedMutation(req)) return false;
   if (!process.env.ADMIN_SECRET || !process.env.ADMIN_PASSWORD) return false;
   const tok = readCookie(req, COOKIE);
-  const [payload, sig] = tok.split('.');
+  if (tok.length > 512) return false;
+  const parts = tok.split('.');
+  if (parts.length !== 2) return false;
+  const [payload, sig] = parts;
   if (!payload || !sig || !safeEq(sig, sign(payload))) return false;
   try { return JSON.parse(Buffer.from(payload, 'base64').toString()).exp > Date.now(); } catch (e) { return false; }
 }
@@ -40,8 +55,10 @@ function sessionCookie(value, maxAge) {
 }
 
 function body(req) {
-  if (req.body && typeof req.body === 'object') return req.body;
-  try { return JSON.parse(req.body || '{}'); } catch (e) { return {}; }
+  try {
+    const value = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body;
+    return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+  } catch (_) { return {}; }
 }
 function send(res, code, obj) {
   res.statusCode = code;
@@ -100,7 +117,10 @@ function memHit(key, windowSec) {
   if (!e || e.until <= now) e = { n: 0, until: now + windowSec * 1000 };
   e.n += 1;
   mem.set(key, e);
-  if (mem.size > 5000) for (const [k, v] of mem) if (v.until <= now) mem.delete(k);
+  if (mem.size > 5000) {
+    for (const [k, v] of mem) if (v.until <= now) mem.delete(k);
+    while (mem.size > 5000) mem.delete(mem.keys().next().value);
+  }
   return e.n;
 }
 function memCount(key) {
@@ -139,4 +159,4 @@ function dubaiDay(offsetDays = 0) {
   return new Date(Date.now() + 4 * 3600e3 + offsetDays * 86400e3).toISOString().slice(0, 10);
 }
 
-module.exports = { isAuthed, makeSession, sessionCookie, safeEq, body, send, readMenuFile, gh, MENU_FILE, kvPipeline, dubaiDay, rateHit, rateCount, rateReset };
+module.exports = { trustedMutation, isAuthed, makeSession, sessionCookie, safeEq, body, send, readMenuFile, gh, MENU_FILE, kvPipeline, dubaiDay, rateHit, rateCount, rateReset };
