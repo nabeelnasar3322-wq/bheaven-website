@@ -31,9 +31,9 @@ module.exports = async (req, res) => {
       const s = b.sub || {};
       const k = s.keys || {};
       if (typeof s.endpoint !== 'string' || s.endpoint.length > 600 || !ENDPOINT_OK.test(s.endpoint)) return send(res, 400, { error: 'Unsupported push service' });
-      if (typeof k.p256dh !== 'string' || typeof k.auth !== 'string') return send(res, 400, { error: 'Bad subscription' });
+      if (typeof k.p256dh !== 'string' || k.p256dh.length > 100 || typeof k.auth !== 'string' || k.auth.length > 32) return send(res, 400, { error: 'Bad subscription' });
       if (fromB64u(k.p256dh).length !== 65 || fromB64u(k.auth).length !== 16) return send(res, 400, { error: 'Bad subscription keys' });
-      const lang = LANGS[b.lang] ? b.lang : 'en';
+      const lang = typeof b.lang === 'string' && Object.prototype.hasOwnProperty.call(LANGS, b.lang) ? b.lang : 'en';
       const id = idOf(s.endpoint);
       const rec = JSON.stringify({ sub: { endpoint: s.endpoint, keys: { p256dh: k.p256dh, auth: k.auth } }, lang, t: Date.now() });
       // one round-trip: count and save together; the rare over-limit new phone is taken back out
@@ -46,6 +46,6 @@ module.exports = async (req, res) => {
     }
     return send(res, 400, { error: 'Unknown action' });
   } catch (e) {
-    return send(res, 500, { error: e.message });
+    return send(res, 500, { error: 'Request could not be completed' });
   }
 };

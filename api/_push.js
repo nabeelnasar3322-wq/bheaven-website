@@ -71,6 +71,7 @@ async function sendPush(sub, payload, opts = {}) {
   const body = encrypt(sub, JSON.stringify(payload));
   const r = await fetch(sub.endpoint, {
     method: 'POST',
+    redirect: 'error',
     headers: {
       Authorization: vapidAuth(sub.endpoint, key),
       'Content-Encoding': 'aes128gcm',

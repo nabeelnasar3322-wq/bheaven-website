@@ -7,7 +7,7 @@ const { isAuthed, body, send, kvPipeline, dubaiDay } = require('./_lib');
 const KEY = 'bh:avail';
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const OK = { o: 1, f: 1, x: 1 };
-const clean = (v) => (OK[v] ? v : 'o');
+const clean = (v) => (typeof v === 'string' && Object.prototype.hasOwnProperty.call(OK, v) ? v : 'o');
 
 module.exports = async (req, res) => {
   try {

@@ -3,6 +3,7 @@ const { isAuthed, send, kvPipeline, dubaiDay } = require('./_lib');
 const TYPES = ['dish_open', 'pick_add', 'picks_send', 'cat_view', 'lang', 'mode', 'visit', 'page', 'book', 'source'];
 
 module.exports = async (req, res) => {
+  if (req.method !== 'GET') return send(res, 405, { error: 'Method not allowed' });
   if (!isAuthed(req)) return send(res, 401, { error: 'Sign in required' });
   const days = Math.min(Math.max(parseInt(req.query && req.query.days, 10) || 14, 1), 90);
   try {
@@ -13,7 +14,7 @@ module.exports = async (req, res) => {
     const per = TYPES.length + 1;
     const daily = [];
     const totals = {};
-    TYPES.forEach((t) => (totals[t] = {}));
+    TYPES.forEach((t) => (totals[t] = Object.create(null)));
     dates.forEach((d, i) => {
       const row = { date: d, visitors: Number(out[i * per + TYPES.length]) || 0 };
       TYPES.forEach((t, j) => {
@@ -30,6 +31,6 @@ module.exports = async (req, res) => {
     });
     return send(res, 200, { days, daily, totals });
   } catch (e) {
-    return send(res, 500, { error: e.message });
+    return send(res, 500, { error: 'Request could not be completed' });
   }
 };

@@ -96,8 +96,9 @@ function transform(html, page, lang, frag) {
 }
 
 module.exports = async (req, res) => {
+  if (req.method && req.method !== 'GET' && req.method !== 'HEAD') { res.statusCode = 405; return res.end(); }
   const { page, lang } = req.query || {};
-  if (!PAGES[page] || !PAGES[page].includes(lang)) {
+  if (typeof page !== 'string' || typeof lang !== 'string' || !Object.prototype.hasOwnProperty.call(PAGES, page) || !PAGES[page].includes(lang)) {
     res.statusCode = 404;
     res.setHeader('Content-Type', 'text/plain; charset=utf-8');
     return res.end('Not found');
@@ -105,13 +106,17 @@ module.exports = async (req, res) => {
   try {
     // only fetch from our own domain or a Vercel preview of it; never from an arbitrary Host header
     let host = String(req.headers['x-forwarded-host'] || req.headers.host || '').toLowerCase().split(',')[0].trim();
-    if (!/^([a-z0-9-]+\.)*bheavendubai\.com$|^[a-z0-9-]+\.vercel\.app$/.test(host)) host = 'bheavendubai.com';
+    const allowed = new Set(['bheavendubai.com','www.bheavendubai.com']);
+    for (const k of ['VERCEL_URL','VERCEL_BRANCH_URL','VERCEL_PROJECT_PRODUCTION_URL']) {
+      const h = process.env[k]; if (h && /^[a-z0-9.-]+\.vercel\.app$/i.test(h)) allowed.add(h.toLowerCase());
+    }
+    if (!allowed.has(host)) host = 'bheavendubai.com';
     // the source page and the translated plain-text menu are fetched in parallel (one wait, not two)
     // translated menu: if it is missing the English one stays, so this can never break the page
-    const fragP = fetch(`https://${host}/${page}/seo-${lang}.html`, { headers: { 'x-bh-i18n': '1' } })
+    const fragP = fetch(`https://${host}/${page}/seo-${lang}.html`, { headers: { 'x-bh-i18n': '1' }, redirect: 'error', signal: AbortSignal.timeout(8000) })
       .then((fr) => (fr.ok ? fr.text() : '')).catch(() => '');
-    let r = await fetch(`https://${host}/${page}/`, { headers: { 'x-bh-i18n': '1' } });
-    if (!r.ok) r = await fetch(`${ORIGIN}/${page}/`);
+    let r = await fetch(`https://${host}/${page}/`, { headers: { 'x-bh-i18n': '1' }, redirect: 'error', signal: AbortSignal.timeout(8000) });
+    if (!r.ok) r = await fetch(`${ORIGIN}/${page}/`, { redirect: 'error', signal: AbortSignal.timeout(8000) });
     if (!r.ok) throw new Error('source page ' + r.status);
     const frag = await fragP;
     const html = transform(await r.text(), page, lang, frag);

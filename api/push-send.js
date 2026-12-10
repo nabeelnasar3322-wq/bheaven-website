@@ -63,6 +63,6 @@ module.exports = async (req, res) => {
     await kvPipeline(cmds);
     return send(res, 200, { ok: true, sent, failed, removed: dead.length });
   } catch (e) {
-    return send(res, 500, { error: e.message });
+    return send(res, 500, { error: 'Request could not be completed' });
   }
 };

@@ -17,7 +17,7 @@ module.exports = async (req, res) => {
     const cmds = [];
     const keys = new Set();
     for (const ev of events) {
-      if (!ev || !TYPES[ev.t]) continue;
+      if (!ev || typeof ev.t !== 'string' || !Object.prototype.hasOwnProperty.call(TYPES, ev.t)) continue;
       const label = String(ev.l || '_').replace(/[^\w &'’.\-]/g, '').slice(0, 60) || '_';
       const key = `bh:${day}:${ev.t}`;
       cmds.push(['HINCRBY', key, label, 1]);
