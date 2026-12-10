@@ -84,62 +84,27 @@ const p=document.getElementById('rvP'),n=document.getElementById('rvN');if(p)p.o
   if (!left) { sec.remove(); return; }
 
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var fmt = function (n) { return 'AED ' + n.toLocaleString('en-US'); };
-  var WA = 'https://wa.me/971506129150?text=';
-
-  /* per-card: guests, package, total, WhatsApp link, countdown */
-  Array.prototype.forEach.call(sec.querySelectorAll('.fs-card'), function (card) {
-    var n = 2, shown = 0, raf = 0;
-    var out = card.querySelector('.fs-n'), sum = card.querySelector('.fs-sum'), cta = card.querySelector('.fs-cta'), cd = card.querySelector('.fs-count');
+  Array.prototype.forEach.call(sec.querySelectorAll('.fs-card'), function(card) {
+    var cd = card.querySelector('.fs-count');
     var target = Date.parse(card.getAttribute('data-start') || card.getAttribute('data-until'));
-    function opt() { return card.querySelector('input:checked'); }
-    function total() { return n * Number(opt().getAttribute('data-price')); }
-    function paint() {
-      var t = total(), from = shown, t0 = performance.now();
-      cancelAnimationFrame(raf);
-      sum.classList.remove('bump'); void sum.offsetWidth; sum.classList.add('bump');
-      if (reduce) { shown = t; sum.textContent = fmt(t); return; }
-      (function step(ts) {
-        var p = Math.min(1, (ts - t0) / 450), e = 1 - Math.pow(1 - p, 3);
-        shown = Math.round(from + (t - from) * e); sum.textContent = fmt(shown);
-        if (p < 1) raf = requestAnimationFrame(step);
-      })(t0);
-    }
-    function link() {
-      var o = opt(), msg = "Hi B-Heaven, I'd like to book " + card.getAttribute('data-event') + ' on ' + card.getAttribute('data-day') +
-        ' for ' + n + (n === 1 ? ' guest' : ' guests') + ' – ' + o.value + ' package (' + fmt(total()) + ').';
-      cta.href = WA + encodeURIComponent(msg);
-    }
-    function update() { out.textContent = n; paint(); link(); }
-    card.addEventListener('click', function (e) {
-      var b = e.target.closest('.fs-step'); if (!b) return;
-      n = Math.max(1, Math.min(20, n + Number(b.getAttribute('data-d')))); update();
-    });
-    card.addEventListener('change', function (e) { if (e.target.name) update(); });
-    shown = total(); sum.textContent = fmt(shown); link();
-
     function countdown() {
-      var ms = target - Date.now(); if (ms <= 0) { cd.textContent = 'Happening now'; cd.hidden = false; return; }
+      if (!cd) return;
+      var ms = target - Date.now();
+      if (ms <= 0) { cd.textContent = 'Happening now'; cd.hidden = false; return; }
       var d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5);
       cd.textContent = d > 0 ? 'Starts in ' + d + (d === 1 ? ' day ' : ' days ') + h + ' h' : 'Tonight';
       cd.hidden = false;
     }
     countdown(); setInterval(countdown, 60000);
-
-    /* Book button opens/closes this night's booking panel (falls back to a plain WhatsApp link without JS) */
-    var tog = card.querySelector('.fz-toggle');
-    var short = card.getAttribute('data-key') === 'nye' ? 'NYE' : 'Christmas Eve';
-    tog.setAttribute('role', 'button'); tog.setAttribute('aria-expanded', 'false');
-    tog.addEventListener('click', function (e) {
-      e.preventDefault();
-      var open = !card.classList.contains('open');
-      Array.prototype.forEach.call(sec.querySelectorAll('.fz-row.open'), function (r) {
-        r.classList.remove('open'); var b = r.querySelector('.fz-toggle'); b.setAttribute('aria-expanded', 'false'); b.textContent = 'Book';
-      });
-      if (open) { card.classList.add('open'); tog.setAttribute('aria-expanded', 'true'); tog.textContent = 'Close'; window.__bhTrack && window.__bhTrack('page', 'Festive opened ' + short); }
+    card.addEventListener('click', function(e) {
+      if (e.target.closest('a,button,input,select,textarea,label') || String(window.getSelection())) return;
+      var link = card.querySelector('.fz-toggle');
+      if (link) location.assign(link.href);
     });
-    /* count confirm taps per night and package (cookie-free, same collector as the menu) */
-    cta.addEventListener('click', function () { window.__bhTrack && window.__bhTrack('book', 'Festive ' + short + ' - ' + opt().value); });
+  });
+  sec.addEventListener('click', function(e) {
+    if (e.defaultPrevented || e.target.closest('a,button,input,select,textarea,label,.fs-card,.fz-gal') || String(window.getSelection())) return;
+    location.assign('/festiveseason');
   });
 
   /* sparkles + shimmer + slow zoom only run while the strip is on screen */
@@ -205,7 +170,7 @@ const p=document.getElementById('rvP'),n=document.getElementById('rvN');if(p)p.o
   function go(d) { show(cur + d); }
   function open(n) { if (!lb) build(); show(n); lb.classList.add('on'); document.documentElement.style.overflow = 'hidden'; lb.querySelector('.x').focus(); }
   function close() { lb.classList.remove('on'); document.documentElement.style.overflow = ''; }
-  track.addEventListener('click', function (e) { var b = e.target.closest('.fz-open'); if (b) open(imgs.indexOf(b.querySelector('img'))); });
+  track.addEventListener('click', function (e) { var b = e.target.closest('.fz-open'); if (b && b.tagName === 'BUTTON') open(imgs.indexOf(b.querySelector('img'))); });
   document.addEventListener('keydown', function (e) {
     if (!lb || !lb.classList.contains('on')) return;
     if (e.key === 'Escape') close(); else if (e.key === 'ArrowRight') go(1); else if (e.key === 'ArrowLeft') go(-1);
