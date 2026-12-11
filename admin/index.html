@@ -876,6 +876,20 @@ window.addEventListener('beforeunload',function(e){if(offerDirty()){e.preventDef
 function tapSum(o,pre){return Object.keys(o||{}).reduce(function(a,k){return k.indexOf(pre)===0?a+o[k]:a},0)}
 function sum(o){return Object.keys(o||{}).reduce(function(a,k){return a+o[k]},0)}
 function top(o,n){return Object.keys(o||{}).map(function(k){return[k,o[k]]}).sort(function(a,b){return b[1]-a[1]}).slice(0,n)}
+// Festive booking funnel: each step as a count and its share of the step before.
+function funnelPanel(F){
+  var steps=[['Page visit','Visited the festive page'],['Form started','Started the booking form'],['Request reviewed','Reviewed a request'],['Copied request','Copied the request'],['Opened WhatsApp','Opened WhatsApp to send']];
+  var p=el('div',{class:'panel'},[el('h3',{text:'Festive booking funnel'})]);
+  if(!(F[steps[0][0]]>0)){p.appendChild(el('p',{class:'empty',text:'No festive page visits yet for this period.'}));return p}
+  var prev=null;
+  steps.forEach(function(st){
+    var n=Number(F[st[0]])||0;
+    var pct=prev===null?'':' · '+Math.round(n/Math.max(prev,1)*100)+'% of previous step';
+    p.appendChild(el('div',{class:'rowbar',style:'justify-content:space-between;border-bottom:1px solid var(--line);padding:8px 0'},[el('span',{text:st[1]}),el('strong',{text:n.toLocaleString()+pct})]));
+    prev=n;
+  });
+  return p;
+}
 function bars(title,pairs,fmt){
   var p=el('div',{class:'panel'},[el('h3',{text:title})]);
   if(!pairs.length){p.appendChild(el('p',{class:'empty',text:'No data yet for this period.'}));return p}
@@ -926,6 +940,7 @@ function loadStats(){
     var vm=top(t.visit,5);g.appendChild(bars('Visits by page language',vm,function(c){return LANGN[c]||c}));
     g.appendChild(bars('Food vs drinks switches',top(t.mode,2),function(c){return c==='drinks'?'Switched to drinks':'Switched to food'}));
     wrap.appendChild(g);
+    wrap.appendChild(funnelPanel(t.fest||{}));
     wrap.appendChild(el('p',{class:'note',text:'Counts are anonymous: no cookies or personal data are stored. A visitor is one browser session (about one per phone per visit). Days follow Dubai time. Tracking began when this dashboard went live.'}));
     body.replaceChildren(wrap);
   }).catch(function(err){
