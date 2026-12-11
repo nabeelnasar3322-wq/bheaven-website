@@ -118,6 +118,42 @@ const ok = (c, msg) => { if (!c) { fails++; console.log('  FAIL  ' + msg); } els
       await page.close();
     }
   }
+  // Festive interaction regression, using synthetic values only and no external submission.
+  for (const [name,w,h] of [['phone',390,844],['desktop',1440,900]]) {
+    console.log('/festiveseason/ '+name);
+    const page=await browser.newPage({viewport:{width:w,height:h},reducedMotion:'reduce'});
+    const errs=[];page.on('pageerror',e=>errs.push(e.message));
+    await page.route('**/*',r=>r.request().url().startsWith(BASE)?r.continue():r.abort());
+    // Freeze the festive date for deterministic tests after the campaign.
+    await page.addInitScript(()=>{const OriginalDate=Date;const now=OriginalDate.parse('2026-12-11T08:00:00+04:00');class FrozenDate extends OriginalDate{constructor(...args){super(...(args.length?args:[now]))}static now(){return now}}window.Date=FrozenDate});
+    await page.goto(BASE+'/festiveseason/?event=xmas#booking',{waitUntil:'load'});
+    await page.locator('#fest-booking input[name="name"]').waitFor();
+    ok(await page.locator('#fest-event').inputValue()==='xmas','event link preselects Christmas Eve');
+    await page.locator('[data-event-choice="nye"]').click();
+    ok(await page.locator('#fest-event').inputValue()==='nye','event picker switches event');
+    await page.locator('[data-guest-step="1"]').click();
+    ok(await page.locator('input[name="guests"]').inputValue()==='3','guest stepper updates count');
+    ok((await page.locator('#fest-total').innerText()).replace(/[^0-9]/g,'')==='1197','estimate updates');
+    await page.locator('input[name="name"]').fill('Example Guest');
+    await page.locator('input[name="phone"]').fill('+971500000000');
+    await page.locator('input[name="email"]').fill('guest@example.invalid');
+    await page.locator('input[name="consent"]').check();
+    await page.locator('#fest-booking button[type="submit"]').click();
+    ok(await page.locator('#fest-review').isVisible(),'reservation review opens');
+    ok((await page.locator('#fest-message').inputValue()).includes('Example Guest'),'review includes details');
+    ok(!page.url().includes('Example')&&!page.url().includes('example.invalid'),'no personal data in URL');
+    await page.locator('#fest-edit').click();
+    ok(!(await page.locator('#fest-review').isVisible()),'edit closes review');
+    ok((await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth))<=1,'no festive horizontal overflow');
+    ok(await page.locator('[data-gallery="xmas"] .event-slide').count()===3,'Christmas gallery has 3 photos');
+    ok(await page.locator('[data-gallery="nye"] .event-slide').count()===6,'New Year gallery has 6 photos');
+    ok(await page.locator('section#gallery').count()===0,'no standalone gallery');
+    await page.locator('[data-gallery="xmas"] [data-gallery-step="1"]').click();
+    await page.locator('[data-gallery="xmas"] [data-gallery-index="1"][aria-current="true"]').waitFor();
+    ok(await page.locator('[data-gallery="nye"] [data-gallery-index="0"]').getAttribute('aria-current')==='true','event sliders independent');
+    ok(errs.length===0,'no festive script errors'+(errs.length?': '+errs[0]:''));
+    await page.close();
+  }
   await browser.close();
   console.log(fails ? `\n${fails} check(s) FAILED` : '\nAll checks passed');
   process.exit(fails ? 1 : 0);
