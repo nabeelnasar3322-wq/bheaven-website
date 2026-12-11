@@ -1,7 +1,7 @@
 (()=>{'use strict';
 const form=document.getElementById('fest-booking');if(!form)return;
 const select=form.elements.event,guests=form.elements.guests,preference=form.elements.preference,review=document.getElementById('fest-review'),dock=document.getElementById('fest-dock');
-const data={xmas:{label:'Christmas Eve',rate:175,start:'2026-12-24T18:30:00+04:00',end:'2026-12-24T22:30:00+04:00'},nye:{label:'New Year’s Eve',rate:399,start:'2026-12-31T20:00:00+04:00',end:'2027-01-01T02:00:00+04:00'}};
+const data={xmas:{label:'Christmas Eve',rate:175,start:'2026-12-24T18:30:00+04:00',end:'2026-12-24T22:30:00+04:00'},nye:{label:'New Year’s Eve',rate:399,start:'2026-12-31T20:00:00+04:00',end:'2027-01-01T03:00:00+04:00'}};
 const exists=k=>Object.prototype.hasOwnProperty.call(data,k),available=k=>exists(k)&&Date.now()<Date.parse(data[k].end);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)'),mobile=matchMedia('(max-width:760px)');
 const choices=[...document.querySelectorAll('[data-event-choice]')],steps=[...document.querySelectorAll('[data-guest-step]')],cards=[...document.querySelectorAll('[data-fest-event]')];let dockVisible=false;
