@@ -35,10 +35,22 @@ form.addEventListener('submit',e=>{
   const d=data[event.value],n=Number(guests.value),pkg=selectedPackage();
   const message=['Hello B-Heaven, I would like to request a festive dining reservation.','Event: '+d.name,'Date: '+d.date,'Time: '+d.time,'Guests: '+n,'Package: '+pkg.value,'Estimated total: '+money(d.rates[pkg.dataset.package]*n),'Full name: '+form.elements.name.value.trim(),'Phone: '+phone.value.trim(),'Email: '+form.elements.email.value.trim(),'Special requests: '+(form.elements.notes.value.trim()||'None')].join('\n');
   const review=document.getElementById('fest-review');
+  pending={event:event.value,package:pkg.dataset.package,guests:n,name:form.elements.name.value.trim(),phone:phone.value.trim(),email:form.elements.email.value.trim(),notes:form.elements.notes.value.trim(),consent:true};
+  recorded=false;
   document.getElementById('fest-message').value=message;review.hidden=false;status.textContent='Review the details below before sending.';document.getElementById('fest-copy-status').textContent='';document.getElementById('fest-review-title').focus();review.scrollIntoView({block:'start'});
 });
 
 const review=document.getElementById('fest-review'),messageBox=document.getElementById('fest-message'),copyStatus=document.getElementById('fest-copy-status');
+// Record the request once, when the guest copies it or opens WhatsApp. Storage is best effort:
+// a failure never stops the guest from sending the request on WhatsApp.
+let pending=null,recorded=false;
+function recordRequest(){
+  if(recorded||!pending)return;
+  recorded=true;
+  fetch('/api/stats?kind=festive',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(pending),keepalive:true,credentials:'same-origin'}).catch(()=>{});
+}
+document.getElementById('fest-copy').addEventListener('click',recordRequest);
+review.querySelectorAll('a[href^="https://wa.me/"]').forEach(a=>a.addEventListener('click',recordRequest));
 function clearReview(){review.hidden=true;messageBox.value='';copyStatus.textContent=''}
 form.addEventListener('input',clearReview);form.addEventListener('change',clearReview);
 document.getElementById('fest-edit').addEventListener('click',()=>{clearReview();event.focus()});

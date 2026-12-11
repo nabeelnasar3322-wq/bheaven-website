@@ -144,6 +144,7 @@ svg.chart text{fill:var(--muted);font-size:11px;font-family:inherit}
     <button class="tab" role="tab" id="tabDrinks" aria-selected="false" aria-controls="paneDrinks">Drinks</button>
     <button class="tab" role="tab" id="tabOffers" aria-selected="false" aria-controls="paneOffers">Offers &amp; alerts</button>
     <button class="tab" role="tab" id="tabTables" aria-selected="false" aria-controls="paneTables">Tables</button>
+    <button class="tab" role="tab" id="tabFestive" aria-selected="false" aria-controls="paneFestive">Festive</button>
     <button class="tab" role="tab" id="tabStats" aria-selected="false" aria-controls="paneStats">Analytics</button>
   </div>
 
@@ -183,6 +184,12 @@ svg.chart text{fill:var(--muted);font-size:11px;font-family:inherit}
   <section id="paneTables" role="tabpanel" aria-labelledby="tabTables" class="hide">
     <p class="note">Tell guests how busy the next two weeks are. The reserve form on the website shows &ldquo;few left&rdquo; or &ldquo;full&rdquo; next to the times, and a &ldquo;full&rdquo; time still lets people message you for the waitlist. Changes go live within a minute. Your team still confirms every booking on WhatsApp.</p>
     <div id="tablesList"><p class="empty">Loading…</p></div>
+  </section>
+
+  <section id="paneFestive" role="tabpanel" aria-labelledby="tabFestive" class="hide">
+    <p class="note">Festive reservation requests. A request appears here when a guest copies it or opens WhatsApp from the booking page. The guest still has to send it, and your team still confirms each booking on WhatsApp. Requests are kept for 180 days, then removed automatically.</p>
+    <div class="rowbar" style="margin-top:0"><button class="btn" id="festiveRefresh" type="button">Refresh</button></div>
+    <div id="festiveList"><p class="empty">Loading…</p></div>
   </section>
 
   <section id="paneStats" role="tabpanel" aria-labelledby="tabStats" class="hide">
@@ -252,14 +259,53 @@ function renderTables(){
   box.replaceChildren.apply(box,rows);
 }
 
+/* ---------- festive bookings ---------- */
+var FEST_STATUS=[['new','New'],['confirmed','Confirmed'],['cancelled','Cancelled']];
+function loadFestive(){
+  api('/api/stats?kind=festive').then(function(j){renderFestive(j.requests||[])}).catch(function(err){
+    if(err.status===401)return sessionExpired();
+    $('#festiveList').replaceChildren(el('p',{class:'empty',text:'Could not load: '+err.message}));
+  });
+}
+function festDate(ms){return new Date(ms).toLocaleString('en-GB',{timeZone:'Asia/Dubai',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}
+function renderFestive(list){
+  var box=$('#festiveList');
+  if(!list.length){box.replaceChildren(el('p',{class:'empty',text:'No festive requests yet.'}));return}
+  box.replaceChildren.apply(box,list.map(function(r){
+    var digits=String(r.phone||'').replace(/\D/g,'');
+    var st=el('select',{class:'sel','aria-label':'Status for '+r.name});
+    FEST_STATUS.forEach(function(o){var op=el('option',{value:o[0],text:o[1]});if(o[0]===(r.status||'new'))op.selected=true;st.appendChild(op)});
+    st.addEventListener('change',function(){
+      st.disabled=true;
+      api('/api/stats?kind=festive',{method:'POST',body:{id:r.id,status:st.value}}).then(function(){toast('Saved')})
+        .catch(function(err){if(err.status===401)return sessionExpired();toast('Could not save: '+err.message)}).then(function(){st.disabled=false});
+    });
+    var head=el('strong',{text:r.eventName+' · '+r.guests+(r.guests===1?' guest':' guests')+' · '+r.packageName+' · AED '+Number(r.total).toLocaleString('en-AE')});
+    var contact=el('div',{class:'note',style:'margin:0'},[
+      document.createTextNode(r.name+' · '),
+      el('a',{href:'tel:+'+digits,text:r.phone}),
+      document.createTextNode(' · '),
+      el('a',{href:'https://wa.me/'+digits,target:'_blank',rel:'noopener',text:'WhatsApp'}),
+      document.createTextNode(' · '),
+      el('a',{href:'mailto:'+encodeURIComponent(r.email),text:r.email})
+    ]);
+    var meta=el('div',{class:'note',style:'margin:0'},[document.createTextNode(festDate(r.created)+' · '+r.date+' · '+r.time)]);
+    var kids=[head,contact,meta];
+    if(r.notes)kids.push(el('div',{class:'note',style:'margin:0',text:'Notes: '+r.notes}));
+    kids.push(el('div',{class:'rowbar',style:'margin:6px 0 0;align-items:center'},[st]));
+    return el('div',{class:'rowbar',style:'flex-direction:column;align-items:stretch;gap:4px;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:14px'},kids);
+  }));
+}
+$('#festiveRefresh').addEventListener('click',loadFestive);
+
 /* ---------- tabs ---------- */
-var TABS={menu:['tabMenu','paneMenu'],drinks:['tabDrinks','paneDrinks'],offers:['tabOffers','paneOffers'],tables:['tabTables','paneTables'],stats:['tabStats','paneStats']};
+var TABS={menu:['tabMenu','paneMenu'],drinks:['tabDrinks','paneDrinks'],offers:['tabOffers','paneOffers'],tables:['tabTables','paneTables'],festive:['tabFestive','paneFestive'],stats:['tabStats','paneStats']};
 function setTab(which){
   if(!TABS[which])which='menu';
   Object.keys(TABS).forEach(function(k){var on=k===which;$('#'+TABS[k][0]).setAttribute('aria-selected',on);$('#'+TABS[k][1]).classList.toggle('hide',!on)});
   try{localStorage.setItem('bhTab',which)}catch(e){}
   try{history.replaceState(null,'','#'+(which==='menu'?'food':which))}catch(e){}
-  updateBar();updateDBar();if(which==='stats')loadStats();if(which==='offers')loadOffers();if(which==='tables')loadTables();if(which==='drinks')loadDrinks();
+  updateBar();updateDBar();if(which==='stats')loadStats();if(which==='offers')loadOffers();if(which==='tables')loadTables();if(which==='festive')loadFestive();if(which==='drinks')loadDrinks();
 }
 function initialTab(){
   var h=(location.hash||'').slice(1).toLowerCase();if(h==='food')h='menu';
