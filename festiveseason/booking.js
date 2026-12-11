@@ -47,7 +47,7 @@ let pending=null,recorded=false;
 function recordRequest(){
   if(recorded||!pending)return;
   recorded=true;
-  fetch('/api/festive',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(pending),keepalive:true,credentials:'same-origin'}).catch(()=>{});
+  fetch('/api/stats?kind=festive',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(pending),keepalive:true,credentials:'same-origin'}).catch(()=>{});
 }
 document.getElementById('fest-copy').addEventListener('click',recordRequest);
 review.querySelectorAll('a[href^="https://wa.me/"]').forEach(a=>a.addEventListener('click',recordRequest));

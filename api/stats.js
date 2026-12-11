@@ -3,6 +3,8 @@ const { isAuthed, send, kvPipeline, dubaiDay } = require('./_lib');
 const TYPES = ['dish_open', 'pick_add', 'picks_send', 'cat_view', 'lang', 'mode', 'visit', 'page', 'book', 'source'];
 
 module.exports = async (req, res) => {
+  // Festive booking requests share this function to stay under the Hobby plan's function limit.
+  if (req.query && req.query.kind === 'festive') return require('./_festive')(req, res);
   if (req.method !== 'GET') return send(res, 405, { error: 'Method not allowed' });
   if (!isAuthed(req)) return send(res, 401, { error: 'Sign in required' });
   const days = Math.min(Math.max(parseInt(req.query && req.query.days, 10) || 14, 1), 90);

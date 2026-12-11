@@ -262,7 +262,7 @@ function renderTables(){
 /* ---------- festive bookings ---------- */
 var FEST_STATUS=[['new','New'],['confirmed','Confirmed'],['cancelled','Cancelled']];
 function loadFestive(){
-  api('/api/festive').then(function(j){renderFestive(j.requests||[])}).catch(function(err){
+  api('/api/stats?kind=festive').then(function(j){renderFestive(j.requests||[])}).catch(function(err){
     if(err.status===401)return sessionExpired();
     $('#festiveList').replaceChildren(el('p',{class:'empty',text:'Could not load: '+err.message}));
   });
@@ -277,7 +277,7 @@ function renderFestive(list){
     FEST_STATUS.forEach(function(o){var op=el('option',{value:o[0],text:o[1]});if(o[0]===(r.status||'new'))op.selected=true;st.appendChild(op)});
     st.addEventListener('change',function(){
       st.disabled=true;
-      api('/api/festive',{method:'POST',body:{id:r.id,status:st.value}}).then(function(){toast('Saved')})
+      api('/api/stats?kind=festive',{method:'POST',body:{id:r.id,status:st.value}}).then(function(){toast('Saved')})
         .catch(function(err){if(err.status===401)return sessionExpired();toast('Could not save: '+err.message)}).then(function(){st.disabled=false});
     });
     var head=el('strong',{text:r.eventName+' · '+r.guests+(r.guests===1?' guest':' guests')+' · '+r.packageName+' · AED '+Number(r.total).toLocaleString('en-AE')});
