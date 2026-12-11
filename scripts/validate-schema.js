@@ -7,7 +7,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
-const PAGES = ['index.html', 'menu/index.html', 'business-lunch/index.html', 'shisha/index.html'];
+const PAGES = ['index.html', 'menu/index.html', 'business-lunch/index.html', 'shisha/index.html', 'festiveseason/index.html'];
 
 let errors = [];
 
