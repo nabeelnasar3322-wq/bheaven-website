@@ -145,6 +145,12 @@ const ok = (c, msg) => { if (!c) { fails++; console.log('  FAIL  ' + msg); } els
     await page.locator('#fest-edit').click();
     ok(!(await page.locator('#fest-review').isVisible()),'edit closes review');
     ok((await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth))<=1,'no festive horizontal overflow');
+    ok(await page.locator('[data-gallery="xmas"] .event-slide').count()===3,'Christmas gallery has 3 photos');
+    ok(await page.locator('[data-gallery="nye"] .event-slide').count()===6,'New Year gallery has 6 photos');
+    ok(await page.locator('section#gallery').count()===0,'no standalone gallery');
+    await page.locator('[data-gallery="xmas"] [data-gallery-step="1"]').click();
+    await page.locator('[data-gallery="xmas"] [data-gallery-index="1"][aria-current="true"]').waitFor();
+    ok(await page.locator('[data-gallery="nye"] [data-gallery-index="0"]').getAttribute('aria-current')==='true','event sliders independent');
     ok(errs.length===0,'no festive script errors'+(errs.length?': '+errs[0]:''));
     await page.close();
   }
