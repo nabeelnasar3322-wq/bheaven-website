@@ -188,7 +188,7 @@ svg.chart text{fill:var(--muted);font-size:11px;font-family:inherit}
 
   <section id="paneFestive" role="tabpanel" aria-labelledby="tabFestive" class="hide">
     <p class="note">Festive reservation requests. A request appears here when a guest copies it or opens WhatsApp from the booking page. The guest still has to send it, and your team still confirms each booking on WhatsApp. Requests are kept for 180 days, then removed automatically.</p>
-    <div class="rowbar" style="margin-top:0"><button class="btn" id="festiveRefresh" type="button">Refresh</button></div>
+    <div class="rowbar" style="margin-top:0"><button class="btn" id="festiveRefresh" type="button">Refresh</button><button class="btn" id="festiveExport" type="button">Export Excel</button></div>
     <div id="festiveList"><p class="empty">Loading…</p></div>
   </section>
 
@@ -261,8 +261,9 @@ function renderTables(){
 
 /* ---------- festive bookings ---------- */
 var FEST_STATUS=[['new','New'],['confirmed','Confirmed'],['cancelled','Cancelled']];
+var festiveRows=[];
 function loadFestive(){
-  api('/api/stats?kind=festive').then(function(j){renderFestive(j.requests||[])}).catch(function(err){
+  api('/api/stats?kind=festive').then(function(j){festiveRows=j.requests||[];renderFestive(festiveRows)}).catch(function(err){
     if(err.status===401)return sessionExpired();
     $('#festiveList').replaceChildren(el('p',{class:'empty',text:'Could not load: '+err.message}));
   });
@@ -277,8 +278,16 @@ function renderFestive(list){
     FEST_STATUS.forEach(function(o){var op=el('option',{value:o[0],text:o[1]});if(o[0]===(r.status||'new'))op.selected=true;st.appendChild(op)});
     st.addEventListener('change',function(){
       st.disabled=true;
-      api('/api/stats?kind=festive',{method:'POST',body:{id:r.id,status:st.value}}).then(function(){toast('Saved')})
+      api('/api/stats?kind=festive',{method:'POST',body:{id:r.id,status:st.value}}).then(function(){r.status=st.value;toast('Saved')})
         .catch(function(err){if(err.status===401)return sessionExpired();toast('Could not save: '+err.message)}).then(function(){st.disabled=false});
+    });
+    var del=el('button',{class:'btn',type:'button',text:'Delete'});
+    del.addEventListener('click',function(){
+      if(!confirm('Permanently delete this request from '+r.name+'? This cannot be undone.'))return;
+      del.disabled=true;
+      api('/api/stats?kind=festive',{method:'POST',body:{id:r.id,delete:true}}).then(function(){
+        toast('Deleted');festiveRows=festiveRows.filter(function(x){return x.id!==r.id});renderFestive(festiveRows);
+      }).catch(function(err){if(err.status===401)return sessionExpired();toast('Could not delete: '+err.message);del.disabled=false});
     });
     var head=el('strong',{text:r.eventName+' · '+r.guests+(r.guests===1?' guest':' guests')+' · '+r.packageName+' · AED '+Number(r.total).toLocaleString('en-AE')});
     var contact=el('div',{class:'note',style:'margin:0'},[
@@ -292,11 +301,85 @@ function renderFestive(list){
     var meta=el('div',{class:'note',style:'margin:0'},[document.createTextNode(festDate(r.created)+' · '+r.date+' · '+r.time)]);
     var kids=[head,contact,meta];
     if(r.notes)kids.push(el('div',{class:'note',style:'margin:0',text:'Notes: '+r.notes}));
-    kids.push(el('div',{class:'rowbar',style:'margin:6px 0 0;align-items:center'},[st]));
+    kids.push(el('div',{class:'rowbar',style:'margin:6px 0 0;align-items:center'},[st,del]));
     return el('div',{class:'rowbar',style:'flex-direction:column;align-items:stretch;gap:4px;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:14px'},kids);
   }));
 }
 $('#festiveRefresh').addEventListener('click',loadFestive);
+
+/* ---------- excel export (no library: writes a minimal, valid .xlsx in the browser) ---------- */
+var XL={};
+(function(){
+  function crc32(bytes){var c,t=crc32.t;if(!t){t=crc32.t=new Uint32Array(256);for(var n=0;n<256;n++){c=n;for(var k=0;k<8;k++)c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);t[n]=c>>>0}}var crc=0xFFFFFFFF;for(var i=0;i<bytes.length;i++)crc=t[(crc^bytes[i])&0xFF]^(crc>>>8);return(crc^0xFFFFFFFF)>>>0}
+  function u16(n){return[n&0xFF,(n>>8)&0xFF]}
+  function u32(n){return[n&0xFF,(n>>8)&0xFF,(n>>16)&0xFF,(n>>24)&0xFF]}
+  function zipStore(files){
+    var enc=new TextEncoder(),d=new Date();
+    var time=((d.getHours()&0x1F)<<11)|((d.getMinutes()&0x3F)<<5)|((d.getSeconds()>>1)&0x1F);
+    var date=(((d.getFullYear()-1980)&0x7F)<<9)|(((d.getMonth()+1)&0xF)<<5)|(d.getDate()&0x1F);
+    var localParts=[],centralParts=[],offset=0;
+    files.forEach(function(f){
+      var nameBytes=enc.encode(f.name),data=f.data,crc=crc32(data),size=data.length;
+      var local=new Uint8Array([0x50,0x4B,0x03,0x04,20,0,0,0,0,0].concat(u16(time),u16(date),u32(crc),u32(size),u32(size),u16(nameBytes.length),u16(0)));
+      localParts.push(local,nameBytes,data);
+      var central=new Uint8Array([0x50,0x4B,0x01,0x02,20,0,20,0,0,0,0,0].concat(u16(time),u16(date),u32(crc),u32(size),u32(size),u16(nameBytes.length),u16(0),u16(0),u16(0),u16(0)).concat(u32(0)).concat(u32(offset)));
+      centralParts.push(central,nameBytes);
+      offset+=local.length+nameBytes.length+data.length;
+    });
+    var centralStart=offset,centralSize=0;centralParts.forEach(function(p){centralSize+=p.length});
+    var eocd=new Uint8Array([0x50,0x4B,0x05,0x06,0,0,0,0].concat(u16(files.length),u16(files.length),u32(centralSize),u32(centralStart),u16(0)));
+    var all=localParts.concat(centralParts,[eocd]),total=0;all.forEach(function(p){total+=p.length});
+    var out=new Uint8Array(total),pos=0;all.forEach(function(p){out.set(p,pos);pos+=p.length});
+    return out;
+  }
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]})}
+  function colLetter(n){var s='';while(n>0){var r=(n-1)%26;s=String.fromCharCode(65+r)+s;n=Math.floor((n-1)/26)}return s}
+  function sheetXml(rows){
+    var body='';
+    rows.forEach(function(row,ri){
+      body+='<row r="'+(ri+1)+'">';
+      row.forEach(function(cell,ci){
+        var ref=colLetter(ci+1)+(ri+1);
+        if(typeof cell==='number')body+='<c r="'+ref+'"><v>'+cell+'</v></c>';
+        else body+='<c r="'+ref+'" t="inlineStr"><is><t xml:space="preserve">'+esc(cell)+'</t></is></c>';
+      });
+      body+='</row>';
+    });
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>'+body+'</sheetData></worksheet>';
+  }
+  XL.buildXlsx=function(headers,dataRows,sheetName){
+    sheetName=sheetName||'Sheet1';
+    var enc=new TextEncoder(),rows=[headers].concat(dataRows);
+    var contentTypes='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>';
+    var rootRels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>';
+    var workbookXml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="'+esc(sheetName)+'" sheetId="1" r:id="rId1"/></sheets></workbook>';
+    var workbookRels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>';
+    var stylesXml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="1"><font><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+    var files=[
+      {name:'[Content_Types].xml',data:enc.encode(contentTypes)},
+      {name:'_rels/.rels',data:enc.encode(rootRels)},
+      {name:'xl/workbook.xml',data:enc.encode(workbookXml)},
+      {name:'xl/_rels/workbook.xml.rels',data:enc.encode(workbookRels)},
+      {name:'xl/styles.xml',data:enc.encode(stylesXml)},
+      {name:'xl/worksheets/sheet1.xml',data:enc.encode(sheetXml(rows))}
+    ];
+    return zipStore(files);
+  };
+})();
+function festiveExport(){
+  if(!festiveRows.length){toast('No festive requests to export');return}
+  var headers=['ID','Created (Dubai time)','Status','Event','Event date','Time','Package','Guests','Total (AED)','Name','Phone','Email','Notes'];
+  var rows=festiveRows.map(function(r){
+    return [r.id,festDate(r.created),r.status||'new',r.eventName,r.date,r.time,r.packageName,r.guests,Number(r.total)||0,r.name,r.phone,r.email,r.notes||''];
+  });
+  var bytes=XL.buildXlsx(headers,rows,'Festive bookings');
+  var blob=new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  var url=URL.createObjectURL(blob);
+  var a=el('a',{href:url,download:'festive-bookings-'+new Date().toISOString().slice(0,10)+'.xlsx'});
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url)},1000);
+}
+$('#festiveExport').addEventListener('click',festiveExport);
 
 /* ---------- tabs ---------- */
 var TABS={menu:['tabMenu','paneMenu'],drinks:['tabDrinks','paneDrinks'],offers:['tabOffers','paneOffers'],tables:['tabTables','paneTables'],festive:['tabFestive','paneFestive'],stats:['tabStats','paneStats']};
