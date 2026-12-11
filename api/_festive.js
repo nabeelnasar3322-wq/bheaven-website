@@ -52,7 +52,7 @@ function validate(b) {
 async function listRequests() {
   const cutoff = Date.now() - TTL * 1000;
   await kvPipeline([['ZREMRANGEBYSCORE', INDEX, '-inf', cutoff]]);
-  const [ids] = await kvPipeline([['ZREVRANGE', INDEX, 0, 199]]);
+  const [ids] = await kvPipeline([['ZREVRANGE', INDEX, 0, -1]]);
   if (!ids || !ids.length) return [];
   const raw = await kvPipeline([['MGET', ...ids.map(RECORD)]]);
   const rows = (raw[0] || []).map((s) => { try { return s ? JSON.parse(s) : null; } catch (_) { return null; } });
