@@ -66,7 +66,6 @@ function trackSend(label){track('book',label)}
 track('fest','Page visit');
 let formStarted=false;
 form.addEventListener('input',()=>{if(!formStarted){formStarted=true;track('fest','Form started')}});
-document.getElementById('fest-copy').addEventListener('click',()=>track('fest','Copied request'));
 review.querySelectorAll('a[href^="https://wa.me/"]').forEach(a=>a.addEventListener('click',()=>{
   recordRequest();
   trackSend('Festive booking sent ('+(pending&&pending.event==='nye'?'NYE':'Christmas Eve')+')');
@@ -75,7 +74,7 @@ review.querySelectorAll('a[href^="https://wa.me/"]').forEach(a=>a.addEventListen
 function clearReview(){review.hidden=true;messageBox.value='';copyStatus.textContent=''}
 form.addEventListener('input',clearReview);form.addEventListener('change',clearReview);
 document.getElementById('fest-edit').addEventListener('click',()=>{clearReview();event.focus()});
-document.getElementById('fest-copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(messageBox.value);copyStatus.textContent='Copied. Open WhatsApp, paste the message and send it.'}catch(_){messageBox.focus();messageBox.select();copyStatus.textContent='Select and copy the request manually, then paste it into WhatsApp.'}});
+document.getElementById('fest-copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(messageBox.value);track('fest','Copied request');copyStatus.textContent='Copied. Open WhatsApp, paste the message and send it.'}catch(_){messageBox.focus();messageBox.select();copyStatus.textContent='Select and copy the request manually, then paste it into WhatsApp.'}});
 window.addEventListener('pagehide',clearReview);
 form.querySelector('.booking-fields').disabled=false;update();
 })();

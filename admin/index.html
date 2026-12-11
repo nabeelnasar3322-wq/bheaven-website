@@ -878,15 +878,15 @@ function sum(o){return Object.keys(o||{}).reduce(function(a,k){return a+o[k]},0)
 function top(o,n){return Object.keys(o||{}).map(function(k){return[k,o[k]]}).sort(function(a,b){return b[1]-a[1]}).slice(0,n)}
 // Festive booking funnel: each step as a count and its share of the step before.
 function funnelPanel(F){
-  var steps=[['Page visit','Visited the festive page'],['Form started','Started the booking form'],['Request reviewed','Reviewed a request'],['Copied request','Copied the request'],['Opened WhatsApp','Opened WhatsApp to send']];
+  // Each step is compared with its parent: copying and opening WhatsApp are both branches from a reviewed request.
+  var steps=[['Page visit','Visited the festive page',-1,''],['Form started','Started the booking form',0,'page visits'],['Request reviewed','Reviewed a request',1,'forms started'],['Copied request','Copied the request',2,'reviewed requests'],['Opened WhatsApp','Opened WhatsApp to send',2,'reviewed requests']];
   var p=el('div',{class:'panel'},[el('h3',{text:'Festive booking funnel'})]);
-  if(!(F[steps[0][0]]>0)){p.appendChild(el('p',{class:'empty',text:'No festive page visits yet for this period.'}));return p}
-  var prev=null;
-  steps.forEach(function(st){
-    var n=Number(F[st[0]])||0;
-    var pct=prev===null?'':' · '+Math.round(n/Math.max(prev,1)*100)+'% of previous step';
+  if(!(Number(F[steps[0][0]])>0)){p.appendChild(el('p',{class:'empty',text:'No festive page visits yet for this period.'}));return p}
+  var counts=steps.map(function(st){return Number(F[st[0]])||0});
+  steps.forEach(function(st,i){
+    var n=counts[i],pct='';
+    if(st[2]>=0){var base=counts[st[2]];pct=base>0?' · '+Math.round(n/base*100)+'% of '+st[3]:' · no base yet'}
     p.appendChild(el('div',{class:'rowbar',style:'justify-content:space-between;border-bottom:1px solid var(--line);padding:8px 0'},[el('span',{text:st[1]}),el('strong',{text:n.toLocaleString()+pct})]));
-    prev=n;
   });
   return p;
 }
