@@ -7,7 +7,7 @@ const { isAuthed, send, body, kvPipeline, rateHit, trustedMutation } = require('
 
 const EVENTS = {
   xmas: { name: 'Christmas Eve Dinner', date: '24 December 2026', time: '6:30 PM – 10:30 PM', end: '2026-12-24T22:30:00+04:00', rates: { soft: 175, house: 250, premium: 350 } },
-  nye: { name: "New Year's Eve Celebration", date: '31 December 2026', time: '8:00 PM – 3:00 AM', end: '2027-01-01T03:00:00+04:00', rates: { soft: 399, house: 499, premium: 599 } },
+  nye: { name: "New Year's Eve Celebration", date: '31 December 2026', time: '8:00 PM – 2:00 AM', end: '2027-01-01T02:00:00+04:00', rates: { soft: 399, house: 499, premium: 599 } },
 };
 const PACKAGES = { soft: 'Soft package (non-alcoholic)', house: 'House package', premium: 'Premium package' };
 const STATUSES = ['new', 'confirmed', 'cancelled'];
