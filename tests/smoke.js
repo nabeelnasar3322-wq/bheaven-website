@@ -130,7 +130,7 @@ const ok = (c, msg) => { if (!c) { fails++; console.log('  FAIL  ' + msg); } els
     await page.locator('#fest-booking input[name="name"]').waitFor();
     ok(await page.locator('#fest-event').inputValue()==='xmas','event link preselects Christmas Eve');
     ok(await page.locator('#fest-package-price').innerText()==='AED 175','Christmas package per-guest price');
-    ok(await page.locator('input[name="preference"]').isChecked(),'soft dining package selected');
+    ok(await page.locator('input[name="preference"][data-package="soft"]').isChecked(),'soft dining package selected');
     await page.locator('[data-event-choice="nye"]').click();
     ok(await page.locator('#fest-event').inputValue()==='nye','event picker switches event');
     ok(await page.locator('#fest-package-price').innerText()==='AED 399','New Year package per-guest price');
