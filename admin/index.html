@@ -278,7 +278,7 @@ function renderFestive(list){
     FEST_STATUS.forEach(function(o){var op=el('option',{value:o[0],text:o[1]});if(o[0]===(r.status||'new'))op.selected=true;st.appendChild(op)});
     st.addEventListener('change',function(){
       st.disabled=true;
-      api('/api/stats?kind=festive',{method:'POST',body:{id:r.id,status:st.value}}).then(function(){toast('Saved')})
+      api('/api/stats?kind=festive',{method:'POST',body:{id:r.id,status:st.value}}).then(function(){r.status=st.value;toast('Saved')})
         .catch(function(err){if(err.status===401)return sessionExpired();toast('Could not save: '+err.message)}).then(function(){st.disabled=false});
     });
     var del=el('button',{class:'btn',type:'button',text:'Delete'});
