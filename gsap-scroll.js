@@ -121,7 +121,8 @@
   var splits = [];
   /* split heading wrappers: immune to section rules like '.band div{padding:..}' */
   var st = document.createElement('style');
-  st.textContent = '.shl,.shl-mask,.sw{padding:0!important;margin:0!important;border:0!important;gap:0!important;min-height:0!important;min-width:0!important;background:none!important;box-shadow:none!important;flex:none!important;max-width:none!important}';
+  st.textContent = '.shl,.shl-mask,.sw{padding:0!important;margin:0!important;border:0!important;gap:0!important;min-height:0!important;min-width:0!important;flex:none!important;max-width:none!important}.shl,.shl-mask{background:none!important;box-shadow:none!important}';
+  /* .sw is not in the background reset: a gold word keeps its gradient (gsap-scroll.css), otherwise it is transparent text on no background */
   document.head.appendChild(st);
 
   function splitHeadings() {
