@@ -3,3 +3,4 @@
 /* Upright Montserrat throughout. */
 .fest-hero h1{font-size:clamp(36px,6vw,84px);font-weight:700;letter-spacing:.01em;line-height:1.1}.fest-hero h1 .fest-heading-accent{color:#fbf7e2}.fest-heading h2,.fest-banner h2{font-size:clamp(29px,4vw,55px);line-height:1.15}.fest-accent{color:#745b31}.fest-card h3{font-size:clamp(24px,2.8vw,36px);font-weight:600}.fest-features h3{font-size:clamp(17px,2vw,24px)}@media(max-width:760px){.fest-hero h1{font-size:clamp(34px,9vw,52px)}}
 body,button,input,select,textarea{font-family:var(--sans);font-style:normal}h1,h2,h3,.fest-heading-accent,.fest-accent{font-family:var(--sans);font-style:normal;letter-spacing:inherit}.fest-heading-accent,.fest-accent{font-weight:inherit}
+.fest-card .fest-package-note{font-size:12px;line-height:1.6;color:#625d54;margin:8px 0 12px;font-weight:400}
