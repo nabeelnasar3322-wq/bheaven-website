@@ -12,7 +12,7 @@ for(const opt of event.options){if(opt.value&&!eligible(opt.value))opt.disabled=
 
 function update(){
   const d=eligible(event.value)?data[event.value]:null;
-  document.querySelectorAll('[data-package-price]').forEach(el=>{el.textContent=d?money(d.rates[el.dataset.packagePrice]):'Select event'});
+  document.querySelectorAll('[data-package-price]').forEach(el=>{el.textContent=d?money(d.rates[el.dataset.packagePrice]):'Pick an event'});
   const pkg=selectedPackage(),key=pkg?pkg.dataset.package:'soft';
   const n=Number(guests.value);
   total.textContent=!d?'Select an available event':Number.isInteger(n)&&n>=1&&n<=20?money(d.rates[key]*n):'Enter guest count';
