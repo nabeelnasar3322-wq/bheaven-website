@@ -37,7 +37,7 @@ form.addEventListener('submit',e=>{
   const review=document.getElementById('fest-review');
   pending={event:event.value,package:pkg.dataset.package,guests:n,name:form.elements.name.value.trim(),phone:phone.value.trim(),email:form.elements.email.value.trim(),notes:form.elements.notes.value.trim(),consent:true};
   recorded=false;
-  document.getElementById('fest-message').value=message;review.hidden=false;status.textContent='Review the details below before sending.';document.getElementById('fest-copy-status').textContent='';document.getElementById('fest-review-title').focus();review.scrollIntoView({block:'start'});
+  document.getElementById('fest-message').value=message;document.getElementById('fest-whatsapp').href='https://wa.me/971506129150?text='+encodeURIComponent(message);review.hidden=false;status.textContent='Review the details below before sending.';document.getElementById('fest-copy-status').textContent='';document.getElementById('fest-review-title').focus();review.scrollIntoView({block:'start'});
 });
 
 const review=document.getElementById('fest-review'),messageBox=document.getElementById('fest-message'),copyStatus=document.getElementById('fest-copy-status');
