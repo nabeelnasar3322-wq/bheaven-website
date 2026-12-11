@@ -1,7 +1,9 @@
 // Festive-season reservation requests.
 // POST (public, from the booking form when a guest copies the request or opens WhatsApp): stores one request.
-// GET / POST {id,status} (admin only): list requests and change their status.
+// GET (admin only): list requests and the guest limit per event.
+// POST {id,status} (admin only): change a request's status.
 // POST {id,delete:true} (admin only): permanently remove one request.
+// POST {capacityFor,limit} (admin only): set one event's guest limit; limit null clears it.
 // Requests are kept for KEEP_DAYS and then expire automatically.
 const crypto = require('crypto');
 const { isAuthed, send, body, kvPipeline, rateHit, trustedMutation } = require('./_lib');
@@ -16,6 +18,7 @@ const KEEP_DAYS = 180;
 const TTL = KEEP_DAYS * 86400;
 const INDEX = 'festive:index';
 const RECORD = (id) => 'festive:b:' + id;
+const CAP = (ev) => 'festive:cap:' + ev;
 const ID_RE = /^fb[0-9a-f]{16}$/;
 
 const clean = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max);
@@ -56,17 +59,43 @@ async function listRequests() {
   return rows.filter(Boolean);
 }
 
+// The guest limit per event, or null where none is set.
+async function listCapacity() {
+  const keys = Object.keys(EVENTS);
+  const [vals] = await kvPipeline([['MGET', ...keys.map(CAP)]]);
+  const out = {};
+  keys.forEach((k, i) => {
+    const n = Number(vals && vals[i]);
+    out[k] = Number.isInteger(n) && n > 0 ? n : null;
+  });
+  return out;
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   try {
     if (req.method === 'GET') {
       if (!isAuthed(req)) return send(res, 401, { error: 'Sign in required' });
-      return send(res, 200, { requests: await listRequests() });
+      return send(res, 200, { requests: await listRequests(), capacity: await listCapacity() });
     }
     if (req.method !== 'POST') return send(res, 405, { error: 'Method not allowed' });
     if (!trustedMutation(req)) return send(res, 403, { error: 'Request origin not allowed' });
 
     const b = body(req);
+    // Admin: set or clear the guest limit for one event.
+    if (b.capacityFor !== undefined) {
+      if (!isAuthed(req)) return send(res, 401, { error: 'Sign in required' });
+      const ev = String(b.capacityFor);
+      if (!Object.prototype.hasOwnProperty.call(EVENTS, ev)) return send(res, 400, { error: 'Invalid event' });
+      if (b.limit === null || b.limit === '') {
+        await kvPipeline([['DEL', CAP(ev)]]);
+      } else {
+        const limit = Number(b.limit);
+        if (!Number.isInteger(limit) || limit < 1 || limit > 1000) return send(res, 400, { error: 'Limit must be between 1 and 1000.' });
+        await kvPipeline([['SET', CAP(ev), String(limit)]]);
+      }
+      return send(res, 200, { ok: true });
+    }
     // Admin: delete a request permanently.
     if (b.id !== undefined && b.delete === true) {
       if (!isAuthed(req)) return send(res, 401, { error: 'Sign in required' });
