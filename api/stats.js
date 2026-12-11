@@ -1,6 +1,6 @@
 const { isAuthed, send, kvPipeline, dubaiDay } = require('./_lib');
 
-const TYPES = ['dish_open', 'pick_add', 'picks_send', 'cat_view', 'lang', 'mode', 'visit', 'page', 'book', 'source'];
+const TYPES = ['dish_open', 'pick_add', 'picks_send', 'cat_view', 'lang', 'mode', 'visit', 'page', 'book', 'source', 'fest'];
 
 module.exports = async (req, res) => {
   // Festive booking requests share this function to stay under the Hobby plan's function limit.

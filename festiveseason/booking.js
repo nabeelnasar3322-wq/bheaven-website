@@ -37,7 +37,7 @@ form.addEventListener('submit',e=>{
   const review=document.getElementById('fest-review');
   pending={event:event.value,package:pkg.dataset.package,guests:n,name:form.elements.name.value.trim(),phone:phone.value.trim(),email:form.elements.email.value.trim(),notes:form.elements.notes.value.trim(),consent:true};
   recorded=false;
-  document.getElementById('fest-message').value=message;document.getElementById('fest-whatsapp').href='https://wa.me/971506129150?text='+encodeURIComponent(message);review.hidden=false;status.textContent='Review the details below before sending.';document.getElementById('fest-copy-status').textContent='';document.getElementById('fest-review-title').focus();review.scrollIntoView({block:'start'});
+  document.getElementById('fest-message').value=message;document.getElementById('fest-whatsapp').href='https://wa.me/971506129150?text='+encodeURIComponent(message);review.hidden=false;track('fest','Request reviewed');status.textContent='Review the details below before sending.';document.getElementById('fest-copy-status').textContent='';document.getElementById('fest-review-title').focus();review.scrollIntoView({block:'start'});
 });
 
 const review=document.getElementById('fest-review'),messageBox=document.getElementById('fest-message'),copyStatus=document.getElementById('fest-copy-status');
@@ -54,21 +54,27 @@ document.getElementById('fest-copy').addEventListener('click',recordRequest);
 // analytics, the same cookie-free collector the rest of the site uses, so it shows up in /admin Stats.
 let fsid;
 try{fsid=sessionStorage.getItem('bh_sid');if(!fsid){fsid=Math.random().toString(36).slice(2)+Date.now().toString(36);sessionStorage.setItem('bh_sid',fsid)}}catch(_){fsid=''}
-function trackSend(label){
+function track(t,label){
   try{
-    const p=JSON.stringify({s:fsid,e:[{t:'book',l:String(label).slice(0,60)}]});
+    const p=JSON.stringify({s:fsid,e:[{t,l:String(label).slice(0,60)}]});
     if(!(navigator.sendBeacon&&navigator.sendBeacon('/api/track',new Blob([p],{type:'application/json'}))))
       fetch('/api/track',{method:'POST',headers:{'Content-Type':'application/json'},body:p,keepalive:true}).catch(()=>{});
   }catch(_){}
 }
+function trackSend(label){track('book',label)}
+// Booking funnel (shown in /admin Stats): page visit, form started, request reviewed, copied, opened WhatsApp.
+track('fest','Page visit');
+let formStarted=false;
+form.addEventListener('input',()=>{if(!formStarted){formStarted=true;track('fest','Form started')}});
 review.querySelectorAll('a[href^="https://wa.me/"]').forEach(a=>a.addEventListener('click',()=>{
   recordRequest();
   trackSend('Festive booking sent ('+(pending&&pending.event==='nye'?'NYE':'Christmas Eve')+')');
+  track('fest','Opened WhatsApp');
 }));
 function clearReview(){review.hidden=true;messageBox.value='';copyStatus.textContent=''}
 form.addEventListener('input',clearReview);form.addEventListener('change',clearReview);
 document.getElementById('fest-edit').addEventListener('click',()=>{clearReview();event.focus()});
-document.getElementById('fest-copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(messageBox.value);copyStatus.textContent='Copied. Open WhatsApp, paste the message and send it.'}catch(_){messageBox.focus();messageBox.select();copyStatus.textContent='Select and copy the request manually, then paste it into WhatsApp.'}});
+document.getElementById('fest-copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(messageBox.value);track('fest','Copied request');copyStatus.textContent='Copied. Open WhatsApp, paste the message and send it.'}catch(_){messageBox.focus();messageBox.select();copyStatus.textContent='Select and copy the request manually, then paste it into WhatsApp.'}});
 window.addEventListener('pagehide',clearReview);
 form.querySelector('.booking-fields').disabled=false;update();
 })();
