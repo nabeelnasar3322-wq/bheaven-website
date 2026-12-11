@@ -50,7 +50,21 @@ function recordRequest(){
   fetch('/api/stats?kind=festive',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(pending),keepalive:true,credentials:'same-origin'}).catch(()=>{});
 }
 document.getElementById('fest-copy').addEventListener('click',recordRequest);
-review.querySelectorAll('a[href^="https://wa.me/"]').forEach(a=>a.addEventListener('click',recordRequest));
+// Count a tap on "Open WhatsApp" (the guest actually sending the request) in the site's own click
+// analytics, the same cookie-free collector the rest of the site uses, so it shows up in /admin Stats.
+let fsid;
+try{fsid=sessionStorage.getItem('bh_sid');if(!fsid){fsid=Math.random().toString(36).slice(2)+Date.now().toString(36);sessionStorage.setItem('bh_sid',fsid)}}catch(_){fsid=''}
+function trackSend(label){
+  try{
+    const p=JSON.stringify({s:fsid,e:[{t:'book',l:String(label).slice(0,60)}]});
+    if(!(navigator.sendBeacon&&navigator.sendBeacon('/api/track',new Blob([p],{type:'application/json'}))))
+      fetch('/api/track',{method:'POST',headers:{'Content-Type':'application/json'},body:p,keepalive:true}).catch(()=>{});
+  }catch(_){}
+}
+review.querySelectorAll('a[href^="https://wa.me/"]').forEach(a=>a.addEventListener('click',()=>{
+  recordRequest();
+  trackSend('Festive booking sent ('+(pending&&pending.event==='nye'?'NYE':'Christmas Eve')+')');
+}));
 function clearReview(){review.hidden=true;messageBox.value='';copyStatus.textContent=''}
 form.addEventListener('input',clearReview);form.addEventListener('change',clearReview);
 document.getElementById('fest-edit').addEventListener('click',()=>{clearReview();event.focus()});

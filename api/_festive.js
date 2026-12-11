@@ -1,6 +1,7 @@
 // Festive-season reservation requests.
 // POST (public, from the booking form when a guest copies the request or opens WhatsApp): stores one request.
 // GET / POST {id,status} (admin only): list requests and change their status.
+// POST {id,delete:true} (admin only): permanently remove one request.
 // Requests are kept for KEEP_DAYS and then expire automatically.
 const crypto = require('crypto');
 const { isAuthed, send, body, kvPipeline, rateHit, trustedMutation } = require('./_lib');
@@ -66,6 +67,14 @@ module.exports = async (req, res) => {
     if (!trustedMutation(req)) return send(res, 403, { error: 'Request origin not allowed' });
 
     const b = body(req);
+    // Admin: delete a request permanently.
+    if (b.id !== undefined && b.delete === true) {
+      if (!isAuthed(req)) return send(res, 401, { error: 'Sign in required' });
+      const id = String(b.id);
+      if (!ID_RE.test(id)) return send(res, 400, { error: 'Invalid request' });
+      await kvPipeline([['ZREM', INDEX, id], ['DEL', RECORD(id)]]);
+      return send(res, 200, { ok: true });
+    }
     // Admin: change a request's status.
     if (b.id !== undefined) {
       if (!isAuthed(req)) return send(res, 401, { error: 'Sign in required' });
