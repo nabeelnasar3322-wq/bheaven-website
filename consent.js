@@ -4,7 +4,7 @@
    The measurement ID is read from the data-ga attribute on this script tag. */
 (function () {
   'use strict';
-  var KEY = 'bh_consent';
+  var KEY = 'bh_consent_v2'; // v2: the banner now covers advertising too, so earlier analytics-only choices are asked again.
   var me = document.currentScript || document.querySelector('script[src$="consent.js"]');
   var GA = (me && me.getAttribute('data-ga')) || '';
   var lang = (document.documentElement.lang || 'en').slice(0, 2);
