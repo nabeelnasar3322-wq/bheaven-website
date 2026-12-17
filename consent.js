@@ -9,8 +9,8 @@
   var GA = (me && me.getAttribute('data-ga')) || '';
   var lang = (document.documentElement.lang || 'en').slice(0, 2);
   var T = {
-    en: { text: 'We use analytics cookies, only if you accept.', more: 'Privacy policy', yes: 'Accept', no: 'Decline' },
-    es: { text: 'Usamos cookies de analítica, solo si aceptas.', more: 'Política de privacidad', yes: 'Aceptar', no: 'Rechazar' },
+    en: { text: 'We use analytics and advertising cookies, only if you accept.', more: 'Privacy policy', yes: 'Accept', no: 'Decline' },
+    es: { text: 'Usamos cookies de analítica y publicidad, solo si aceptas.', more: 'Política de privacidad', yes: 'Aceptar', no: 'Rechazar' },
     ar: { text: 'نستخدم ملفات تعريف الارتباط للتحليل، فقط إذا وافقت.', more: 'سياسة الخصوصية', yes: 'قبول', no: 'رفض' }
   };
   var S = T[lang] || T.en;
@@ -30,6 +30,12 @@
     document.head.appendChild(s);
   }
 
+  // Accept: load GA (if configured) and tell other scripts, e.g. the Meta Pixel, they may load.
+  function grant() {
+    loadGA();
+    window.dispatchEvent(new Event('bh:consent'));
+  }
+
   function banner() {
     if (document.querySelector('.ck')) return;
     var d = document.createElement('div');
@@ -43,7 +49,7 @@
     function choose(v) {
       try { localStorage.setItem(KEY, v); } catch (e) {}
       d.parentNode && d.parentNode.removeChild(d);
-      if (v === 'granted') loadGA();
+      if (v === 'granted') grant();
     }
     d.querySelector('.ck-yes').addEventListener('click', function () { choose('granted'); });
     d.querySelector('.ck-no').addEventListener('click', function () { choose('denied'); });
@@ -65,7 +71,7 @@
 
   var saved = null;
   try { saved = localStorage.getItem(KEY); } catch (e) {}
-  if (saved === 'granted') loadGA();
+  if (saved === 'granted') grant();
   else if (saved === null) {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', banner);
     else banner();
