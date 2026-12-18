@@ -6,7 +6,7 @@
   var PIXEL_ID = '1159802896829724';
 
   function granted() {
-    try { return localStorage.getItem('bh_consent_v2') === 'granted'; } catch (e) { return false; }
+    try { return localStorage.getItem('bh_consent_v3') === 'granted'; } catch (e) { return false; }
   }
 
   function load() {

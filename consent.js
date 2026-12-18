@@ -4,14 +4,16 @@
    The measurement ID is read from the data-ga attribute on this script tag. */
 (function () {
   'use strict';
-  var KEY = 'bh_consent_v2'; // v2: the banner now covers advertising too, so earlier analytics-only choices are asked again.
+  // v3: the Arabic banner named analytics only until now, so an Accept given under v2 is asked again.
+  // A Decline under v2 is kept, so visitors who said no are not asked a second time.
+  var KEY = 'bh_consent_v3';
   var me = document.currentScript || document.querySelector('script[src$="consent.js"]');
   var GA = (me && me.getAttribute('data-ga')) || '';
   var lang = (document.documentElement.lang || 'en').slice(0, 2);
   var T = {
     en: { text: 'We use analytics and advertising cookies, only if you accept.', more: 'Privacy policy', yes: 'Accept', no: 'Decline' },
     es: { text: 'Usamos cookies de analítica y publicidad, solo si aceptas.', more: 'Política de privacidad', yes: 'Aceptar', no: 'Rechazar' },
-    ar: { text: 'نستخدم ملفات تعريف الارتباط للتحليل، فقط إذا وافقت.', more: 'سياسة الخصوصية', yes: 'قبول', no: 'رفض' }
+    ar: { text: 'نستخدم ملفات تعريف الارتباط للتحليل والإعلانات، فقط إذا وافقت.', more: 'سياسة الخصوصية', yes: 'قبول', no: 'رفض' }
   };
   var S = T[lang] || T.en;
 
@@ -70,7 +72,13 @@
   document.head.appendChild(st);
 
   var saved = null;
-  try { saved = localStorage.getItem(KEY); } catch (e) {}
+  try {
+    saved = localStorage.getItem(KEY);
+    if (saved === null && localStorage.getItem('bh_consent_v2') === 'denied') {
+      saved = 'denied';
+      localStorage.setItem(KEY, saved);
+    }
+  } catch (e) {}
   if (saved === 'granted') grant();
   else if (saved === null) {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', banner);
