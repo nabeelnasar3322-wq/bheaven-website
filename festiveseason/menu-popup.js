@@ -1,6 +1,13 @@
 (function () {
-  var dialog = document.getElementById('nye-menu-dialog');
-  var openBtn = document.getElementById('nye-menu-open');
+  var pairs = [
+    { button: 'nye-menu-open', dialog: 'nye-menu-dialog' },
+    { button: 'xmas-menu-open', dialog: 'xmas-menu-dialog' }
+  ];
+  pairs.forEach(function (p) { setup(p.button, p.dialog); });
+
+  function setup(buttonId, dialogId) {
+  var dialog = document.getElementById(dialogId);
+  var openBtn = document.getElementById(buttonId);
   if (!dialog || !openBtn || typeof dialog.showModal !== 'function') return;
   var frame = dialog.querySelector('iframe');
   var closeBtn = dialog.querySelector('.menu-popup-close');
@@ -32,4 +39,5 @@
   window.addEventListener('resize', fit);
   // The frame may already be loaded by the time this script runs.
   if (frame.contentDocument && frame.contentDocument.readyState === 'complete') { watch(); fit(); }
+  }
 })();
