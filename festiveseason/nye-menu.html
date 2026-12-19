@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New Year's Eve menu | B-Heaven Dubai</title>
+<style>
+  :root{--gold:#e7c77a;--gold2:#b8924a;--cream:#f1ead8;--muted:#b7bfd6}
+  *{box-sizing:border-box}
+  body{margin:0;background:#04061a;padding:24px 12px 48px;font-family:"Lora",Georgia,"Times New Roman",serif;color:var(--cream)}
+  .wrap{max-width:420px;margin:0 auto}
+  .card{position:relative;overflow:hidden;border-radius:4px;
+    background:url(bg_tall.jpg) top center / 100% auto no-repeat,#0a1437;
+    border:1px solid var(--gold2);
+    box-shadow:0 12px 40px rgba(0,0,0,.55), inset 0 0 0 4px #04061a, inset 0 0 0 5px rgba(231,199,122,.45)}
+  .head{position:relative;height:150px}
+  .panel-area{padding:6px 22px 4px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0 16px}
+  .chip{font-family:Arial,Helvetica,sans-serif;font-size:10px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--gold);background:transparent;border:1px solid rgba(231,199,122,.55);border-radius:999px;padding:6px 10px;cursor:pointer}
+  .chip.on{background:var(--gold);color:#101630;border-color:var(--gold);font-weight:700}
+  .sec{min-height:260px;padding-bottom:6px}
+  .sec h3{margin:20px 0 10px;font-family:Arial,Helvetica,sans-serif;font-size:15px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#fff}
+  .sec p{margin:0 0 6px;font-size:16px;line-height:1.42;color:var(--cream)}
+  .sec p small{display:block;font-size:12px;color:var(--muted)}
+  .dishes{list-style:none;margin:0 0 6px;padding:0}
+  .dishes li{position:relative;padding-left:18px;margin:0 0 6px;font-size:16px;line-height:1.42;color:var(--cream)}
+  .dishes li::before{content:"\2022";position:absolute;left:2px;top:0;color:var(--gold);font-size:18px;line-height:1.3}
+  .al{font-family:Arial,Helvetica,sans-serif;font-size:10px;font-weight:700;letter-spacing:.06em;color:var(--gold);white-space:nowrap;vertical-align:1px;margin-left:2px;opacity:.95}
+  .foot{text-align:center;font-size:11px;line-height:1.5;color:#d8d2bd;padding:14px 22px 22px;border-top:1px solid rgba(231,199,122,.3);margin:12px 22px 0}
+  .btn{display:block;text-align:center;margin:16px 22px 0;background:var(--gold);color:#101630;border-radius:999px;padding:12px;font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;text-decoration:none}
+  .note{font-family:Arial,sans-serif;font-size:11px;color:#8d96b8;text-align:center;margin-top:12px}
+  .label{font-family:Arial,sans-serif;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#e7c77a;margin:0 0 10px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+    <div class="card">
+    <div class="head" role="img" aria-label="B·Heaven by Barceló logo and New Year's Eve 2027 title"></div>
+    <div class="panel-area">
+      <div class="chips" id="chips"></div>
+      <div class="sec" id="sec"></div>
+    </div>
+    <a class="btn" href="/festiveseason?event=nye#booking" target="_top">Book New Year's Eve</a>
+    <div class="foot">Please let us know if you have any dietary restrictions or special considerations<br>All prices are inclusive of 5% VAT, 7% Municipality fees and 10% service charge.</div>
+  </div>
+</div>
+<script>
+const courses = [
+  {name:"Tapas counter", groups:[{h:"Tapas counter", items:["Red Fruit Gazpacho Shots (D)(G)","Dry Beef Carpaccio Roll with Shaved Parmesan and Arugula (D)(N)","Mini Foie Gras On Brioche with Apple Compote (D)(G)","Asian Vegetable Wrap with Sesame Dressing (V)","Mini Chicken Al Pastor Tacos (D)(G)","Gildas Piparas Tapas (S)"]}]},
+  {name:"Salad & cold mezze", groups:[{h:"Salad", items:["Tuna Niçoise (S)(Se)(E)","Feta & Watermelon Board (V)(D)","Roasted Beetroot with Apple & Raisin Goat Cheese (V)(D)(N)","Heart Of Palm & Citrus Mango Salad (V)","Insalata Di Pulpo, Octopus Salad (S)(D)(M)","Heirloom Tomato Salad with Mozzarella & Balsamic Dressing (D)(N)","New Year Bacon Potato Salad (D)(E)","Avocado & Quinua Salad (D)(V)","Salpicón De Marisco (S)"]},{h:"Cold mezze", items:["Hummus (Se), Mutable (D)(Se), Beetroot Mutable (D)(Se), Muhammara (D)(N), Avocado Hummus with Dukka (Se)(D)(N)","Vine Leaves (V)"]}]},
+  {name:"Raw bar & seafood", groups:[{h:"Raw salad bar", items:["Mesclun, Wheat Lolo Russo, Oak Leaves, Water Cress, Snow Pea Sprouts, Plum Tomatoes, Baby Cucumber, Radicchio, Baby Carrots, Shaved Fennel (V)"]},{h:"Condiments", items:["Extra Virgin Olive Oil, Balsamic Vinegar (M), Caesar Dressing (D)(Se), Cocktail Dressing (D)(Se), Lemon Dressing (M), Basil Dressing (N), Herb Dressing, Oily Anchovies (S), Sundried Tomatoes (V), Capers (V), Apple Capers, Black Olives, Green Olives, Baby Gherkins (V)"]},{h:"Flavored fish, seafood & oyster bar (S)", items:["Marinated Lobster Tails","Marinated Shrimps","Marinated Squid","New Zealand Green Lip Mussel","Marinated Octopus","Alaskan Crab Leg","Beetroot Salmon Gravlax","Dill Salmon Gravlax"]}]},
+  {name:"Soups & hot lamp", groups:[{h:"Soups", items:["Parsnip & Truffle (D)(V)","Chicken & Wonton Soup (D)(SF)(G)"]},{h:"Deluxe bread display", items:["Artisan style bread with flavored butter"]},{h:"Hot lamp", items:["Cheese Rolls (D)(G)","Jalapeno Cheese Balls (D)(G)","Crispy Calamari (S)(G)"]}]},
+  {name:"Carvery", groups:[{h:"Carvery station", items:["Baked Salmon (F)","Braised Beef Short Ribs (D)(G)","Roasted Duck-Hoisin (D)(G)(N)","Served with rosemary jus, béarnaise, horseradish sauce, pan gravy with chestnuts and cranberry; braised cabbage, glazed onion, apple purée, bread pudding and mashed potato"]}]},
+  {name:"Hot buffet & antipasti", groups:[{h:"Hot buffet", items:["Truffle roast red skin potatoes (G)(V)","Glazed Brussels sprouts, bacon & onion (D)","Pan seared seabass with green curry velouté (D)(S)","Assorted terrine and pâtés"]},{h:"Antipasti (D)(V)", items:["Grilled asparagus, grilled bell peppers, grilled zucchini, roasted pumpkin, garlic confit, roasted pearl onions, roasted fennel, grilled mushrooms, baby carrots"]}]},
+  {name:"Cold meats & cheese", groups:[{h:"Gourmet cold meats & cheese (D)(G)", items:["Manchego, Camembert, Brie, Gorgonzola, Taleggio, Emmenthal, Provolone, Goat Cheese, Edam, Monterey","Beef bresaola, spicy beef salami, smoked duck breast, smoked turkey, beef brisket pastrami, beef chorizo, beef makanek, lamb sojok"]},{h:"Condiments", items:["Mango chutney, truffle honey, apple compote, fresh fig, walnuts, raisin, grapes, assorted crackers"]}]},
+  {name:"Gourmand terrines", groups:[{h:"Gourmand sections", items:["Confit Duck and Figs Terrine (D)(E)","Salmon Terrine (D)(E)(F)","Countryside Terrine (D)(E)(N) / Veal and Walnut Terrine (D)(E)(N)"]}]},
+  {name:"Live stations", groups:[{h:"Live on the charcoal grill", items:["Brazilian herb baby chicken","Grilled prawns U10 (S)","Aus. herb lamb chops","Gourmet sauces: citrus ponzu, chimichurri, romesco, mojo picón, lemon butter"]},{h:"Seafood rice station", items:["Seafood rice (S)(D)","Prawns, mussels, calamari, garlic aioli"]},{h:"Far eastern", items:["Thai red curry with shrimps (D)(G)","Chicken and egg pad thai noodles (N)"]},{h:"Indian corner", items:["Chilly garlic prawns (D)(G)(S)","Butter chicken (D)(N)","Steamed basmati rice"]},{h:"Live station pasta & risotto", items:["Pasta & risotto (D)(G)","Linguini, penne, risotto, rigatoni, ravioli. Seafood, chicken, vegetables, with tomato, cream or pesto rosso sauce"]}]},
+  {name:"Desserts", groups:[{h:"Desserts, international", items:["Blueberry Yogurt Log (G)(D)(E)","Vanilla Caramel Crumble (G)(D)(E)(N)","Peach Down Cheesecake (G)(D)(E)","Citrus Pavaloa (D)(E)","Kiwi Mango Emtrement (D)(G)(E)(N)","Chocolate Namalak (D)(E)(G)","Exotic Passion Fruit Cake (D)(E)(N)(G)","Lemon Curde Clair (G)(E)(D)","Sacher Cake (E)(G)(D)","Orange Caramel Dome (G)(E)(N)(D)","Coconut Dream (G)(E)(D)","Mango Choco Taco (G)(E)(D)","Pink Lady (G)(E)(D)","Pinacolada Slice (E)(D)(G)","Honey Cake (E)(D)(G)","Fruit Tart (E)(G)(D)","White Chocolate Pudding (E)(G)(D)","Croque En Bouche (G)(D)(E)","Maracon Tower (G)(D)(E)","Exotic Fruits Salad","Mixed Baklava (N)(Se)(D)","Yule Log (E)(G)(D)"]},{h:"Warm dessert", items:["Strawberry Rhubarb Crumble (D)(G)(E)"]},{h:"Ice cream teppanyaki experience (D)(N)(E)", items:["Mango, strawberry, melon, passion fruit, condensed milk sauce"]},{h:"Chocolate fountain", items:["Macaroons, marshmallows, cut fruits, biscuits, mirrors of sliced fruit and mini fruit skewers, with exotic fruit carving"]}]}
+];
+const chips=document.getElementById('chips'), sec=document.getElementById('sec');
+function show(i){
+  [...chips.children].forEach((c,j)=>c.classList.toggle('on', i===j));
+  const codes=/((?:\((?:SF|Se|D|G|N|S|E|V|M|F)\)\s*)+)/g;
+  sec.innerHTML = courses[i].groups.map(g=>'<h3>'+g.h.replace(codes,m=>'<span class="al">'+m.trim()+'</span>')+'</h3>'+'<ul class="dishes">'+g.items.map(x=>'<li>'+x.replace(codes,m=>'<span class="al">'+m.trim()+'</span>')+'</li>').join('')+'</ul>').join('');
+}
+courses.forEach((c,i)=>{const b=document.createElement('button');b.className='chip';b.textContent=c.name;b.onclick=()=>show(i);chips.appendChild(b);});
+show(0);
+</script>
+</body>
+</html>
