@@ -27,7 +27,7 @@ form.elements.name.addEventListener('input',()=>form.elements.name.setCustomVali
 
 form.addEventListener('submit',e=>{
   e.preventDefault();
-  if(!eligible(event.value)){event.setCustomValidity('Select an available event.');event.reportValidity();event.setCustomValidity('');return}
+  if(!eligible(event.value)){status.textContent='Choose an experience first, then fill in your details.';const first=document.querySelector('[data-event-choice]:not(:disabled)')||event;first.focus();return}
   const digits=phone.value.replace(/\D/g,'');
   if(!/^[+0-9() .-]+$/.test(phone.value)||digits.length<7||digits.length>15){phone.setCustomValidity('Enter a valid phone number including country code.');phone.reportValidity();return}
   if(!form.elements.name.value.trim()){form.elements.name.setCustomValidity('Enter your full name.');form.elements.name.reportValidity();return}
