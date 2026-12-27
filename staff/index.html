@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>B·HEAVEN tables – staff</title><meta name="robots" content="noindex"><link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&display=swap">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#f3efe7;color:#152030;font:500 15px/1.45 Montserrat,system-ui,sans-serif}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;border-radius:9px;min-height:46px;padding:0 16px;font-weight:600;background:#e2dbcf}
+button:focus-visible,input:focus-visible,a:focus-visible,.t:focus-visible{outline:3px solid #2f6fd0;outline-offset:2px}
+input{width:100%;min-height:48px;border:1px solid #7d8894;border-radius:9px;background:#fff;padding:8px 12px;font-size:16px}
+label{display:block;font-weight:600;margin:14px 0 5px}.main{background:#152030;color:#fff}.main:disabled{opacity:.55}
+header{background:#152030;color:#fff;padding:12px 18px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}header h1{font-size:18px;margin:0;font-weight:600;letter-spacing:.04em}header .sp{flex:1}header a,header button{color:#fff;background:#ffffff1f;border-radius:9px;min-height:44px;padding:0 14px;display:inline-grid;place-items:center;text-decoration:none;font-weight:600;font-size:14px}
+#cnt{font-weight:600}#cnt b{color:#ffc04d}
+#gate{max-width:400px;margin:9vh auto;padding:0 20px}#gate h2{font-size:26px;margin:0 0 6px}#gate p{margin:0}#gate .main{width:100%;margin-top:16px}
+.err{color:#9b1c1f;font-weight:600;min-height:1.5em;margin-top:10px!important}
+main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,1fr);gap:18px;padding:18px;max-width:1500px;margin:auto;align-items:start}
+section{background:#fff;border-radius:14px;padding:16px}h2{font-size:18px;margin:0 0 10px}h3{font-size:14px;margin:18px 0 8px;color:#465261}
+#map{overflow-x:auto}#map svg{display:block;width:100%;min-width:680px;height:auto}
+.key{display:flex;gap:18px;font-size:14px;margin:0 0 8px}.key i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-2px;background:#fff;border:1.5px solid #7d8894}.key .r{background:#ffb52e;border-color:#b87400}
+.t{cursor:pointer}.t rect,.t circle{fill:#fff;stroke:#7d8894;stroke-width:.09}.t text{font:600 .82px Montserrat,sans-serif;text-anchor:middle;fill:#152030;pointer-events:none}
+.t.on rect,.t.on circle{fill:#ffb52e;stroke:#b87400}.t.sel rect,.t.sel circle{stroke:#2f6fd0;stroke-width:.32}.lm{font:600 .95px Montserrat,sans-serif;text-anchor:middle}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:7px}.chips button{padding:4px;background:#fff;border:1.5px solid #a4adb7;line-height:1.15;min-height:48px}.chips small{display:block;font-weight:500;font-size:12px}
+.chips .on{background:#ffb52e;border-color:#b87400}.chips .sel{box-shadow:0 0 0 3px #2f6fd0}
+#pick{position:sticky;top:12px;margin-bottom:18px}#pick p{margin:0}.row{display:flex;gap:8px;margin-top:14px}.row button{flex:1}
+#list div{display:flex;gap:10px;align-items:center;border-top:1px solid #ddd6ca;padding:6px 0}#list button{background:none;text-align:left;flex:1;padding:4px 0;min-height:44px;overflow-wrap:anywhere}#list span{display:block;font-weight:500;color:#465261;font-size:14px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr);padding:12px;gap:12px}#pick.open{position:fixed;z-index:5;left:0;right:0;top:auto;bottom:0;margin:0;border-radius:16px 16px 0 0;box-shadow:0 -10px 40px #0005}#pick:not(.open){display:none}header{padding:10px 12px}main{padding-bottom:280px}}
+</style></head><body>
+<div id="gate" hidden><h2 id="gt"></h2><p id="gp"></p><form id="gf"><input type="text" name="username" value="bheaven-staff" autocomplete="username" hidden><label for="pw">Password</label><input id="pw" type="password" required><div id="p2" hidden><label for="pw2">Type it again</label><input id="pw2" type="password" autocomplete="new-password"></div><button class="main" id="go"></button><p class="err" id="ge" role="alert"></p></form></div>
+<div id="app" hidden><header><h1>B·HEAVEN tables</h1><span id="cnt" aria-live="polite"></span><span class="sp"></span><a href="/" target="_blank" rel="noopener">Guest view</a><button id="out">Sign out</button></header>
+<p class="err" id="net" role="alert" style="padding:0 18px" hidden></p>
+<main><div><section><h2>Floor plan</h2><p class="key"><span><i></i>Free</span><span><i class="r"></i>Reserved</span></p><div id="map"></div></section>
+<section style="margin-top:18px"><h2>All tables</h2><label for="q" style="margin-top:0">Find a table number</label><input id="q" inputmode="numeric" autocomplete="off"><div id="chips"></div></section></div>
+<aside><section id="pick"><div id="none"><h2>Pick a table</h2><p>Tap a table on the plan or in the list to reserve it or make it free.</p></div>
+<form id="pf" hidden><h2 id="pn"></h2><p id="pa"></p><label for="note">Guest name or note (staff only)</label><input id="note" maxlength="120" autocomplete="off"><p class="err" id="pe" role="alert"></p><div class="row"><button class="main" id="save"></button><button type="button" id="free">Make free</button></div><div class="row"><button type="button" id="x">Close</button></div></form></section>
+<section><h2>Reserved now</h2><div id="list"></div></section></aside></main></div>
+<script>
+const $=i=>document.getElementById(i),E=(n,a={},...k)=>{const e=document.createElement(n);for(const q in a)q=='on'?e.onclick=a[q]:e.setAttribute(q,a[q]);e.append(...k);return e;},S=(n,a,...k)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',n);for(const q in a)e.setAttribute(q,a[q]);e.append(...k);return e;};
+let T=[],R={},sel=null,busy=false,ver=0;const setup=new URLSearchParams(location.hash.slice(1)).get('setup');
+const api=async(u,m='GET',b)=>{let r,j={};try{r=await fetch(u,{method:m,headers:b?{'Content-Type':'application/json'}:{},body:b&&JSON.stringify(b),cache:'no-store'});}catch(e){throw Error('No connection. Please check the internet.');}try{j=await r.json();}catch(e){}if(r.status==401&&u!='/api/login'){gate(false);}if(!r.ok)throw Error(j.error||'Something went wrong. Please try again.');return j;};
+const on=t=>t.fixed||!!R[t.id],name=t=>t.fixed?'GM table':'Table '+t.ref;
+function gate(first,ready=true){$('app').hidden=true;$('gate').hidden=false;$('gt').textContent=first?'Choose a staff password':'Staff sign in';$('gp').textContent=first?'Use at least 10 characters. Everyone who manages tables will use this password.':ready?'Manage which tables are reserved.':'No password is set yet. Open the setup link to choose one.';$('p2').hidden=!first;$('pw2').required=first;$('pw').autocomplete=first?'new-password':'current-password';$('pw').minLength=first?10:0;$('go').textContent=first?'Save password':'Sign in';$('gf').hidden=!first&&!ready;
+ $('gf').onsubmit=async e=>{e.preventDefault();$('ge').textContent='';if(first&&$('pw').value!=$('pw2').value)return $('ge').textContent='The two passwords are not the same.';$('go').disabled=true;try{await api('/api/login','POST',first?{setup,password:$('pw').value}:{password:$('pw').value});history.replaceState(null,'',location.pathname);$('pw').value=$('pw2').value='';await start();}catch(x){$('ge').textContent=x.message;}$('go').disabled=false;};}
+function draw(){const n=T.filter(on).length;$('cnt').innerHTML='';$('cnt').append(E('b',{},n+' reserved'),' · '+(T.length-n)+' free');
+ for(const t of T){for(const e of[t.g,t.c]){e.classList.toggle('on',on(t));e.classList.toggle('sel',sel==t);e.setAttribute('aria-label',`${name(t)}, ${t.area}, ${on(t)?'reserved':'free'}`);}}
+ $('list').replaceChildren(...T.filter(on).map(t=>E('div',{},E('button',{on:()=>open_(t)},name(t),E('span',{},t.fixed?'Always reserved':(R[t.id].note||'No name')+' · '+t.area)))));
+ if(sel){const r=on(sel);$('pa').textContent=sel.area+(r?' · Reserved':' · Free');$('save').textContent=r?'Save note':'Mark reserved';$('free').hidden=!r;$('save').hidden=$('note').hidden=!!sel.fixed;if(sel.fixed){$('free').hidden=true;$('pa').textContent='Always shown as reserved.';}document.querySelector('label[for=note]').hidden=!!sel.fixed;}}
+function open_(t){sel=t;$('none').hidden=true;$('pf').hidden=false;$('pick').classList.add('open');$('pn').textContent=name(t);$('note').value=R[t.id]?.note||'';$('pe').textContent='';draw();}
+function close_(){sel=null;$('none').hidden=false;$('pf').hidden=true;$('pick').classList.remove('open');draw();}
+async function set(reserved){if(busy||!sel)return;busy=true;ver++;const t=sel;$('pe').textContent='';$('save').disabled=$('free').disabled=true;try{R=(await api('/api/tables','POST',{id:t.id,reserved,note:$('note').value})).reserved;if(sel==t)close_();else draw();}catch(e){$('pe').textContent=e.message;}busy=false;$('save').disabled=$('free').disabled=false;}
+$('pf').onsubmit=e=>{e.preventDefault();set(true);};$('free').onclick=()=>set(false);$('x').onclick=close_;addEventListener('keydown',e=>e.key=='Escape'&&sel&&close_());
+$('out').onclick=async()=>{try{await api('/api/login','DELETE');}catch(e){}location.reload();};
+$('q').oninput=()=>{const v=$('q').value.trim().toLowerCase();for(const t of T)t.c.hidden=!!v&&!(t.fixed?'gm':t.n).startsWith(v);document.querySelectorAll('.grp').forEach(g=>g.hidden=![...g.querySelectorAll('button')].some(b=>!b.hidden));};
+function build(){const xs=T.map(t=>t.x),zs=T.map(t=>t.z),x0=Math.min(...xs)-6,x1=Math.max(...xs)+4,z0=-22,z1=Math.max(...zs)+3;
+ const box=(x,z,w,h,f,tx,c='#152030')=>[S('rect',{x:x-w/2,y:z-h/2,width:w,height:h,rx:.4,fill:f}),S('text',{x,y:z+.35,class:'lm',fill:c},tx)];
+ const svg=S('svg',{viewBox:`${x0} ${z0} ${x1-x0} ${z1-z0}`,role:'group','aria-label':'Floor plan'},S('rect',{x:x0,y:z0,width:x1-x0,height:z1-z0,rx:1,fill:'#ece5d8'}),S('rect',{x:-8.2,y:.2,width:16.4,height:z1-.6,rx:.6,fill:'#dccfb8'}),S('path',{d:'M-11 -.6 A11 12 0 0 1 11 -.6 Z',fill:'#2f62c9'}),S('text',{x:0,y:-5.4,class:'lm',fill:'#fff'},'Pool'),...box(0,-19,9,2.4,'#4a2f8a','Stage','#fff'));
+ for(const t of T){const w=t.round?1.25:.95;t.g=S('g',{class:'t',tabindex:0,role:'button'},t.round?S('circle',{cx:t.x,cy:t.z,r:w}):S('rect',{x:t.x-w,y:t.z-.62,width:2*w,height:1.24,rx:.25}),S('text',{x:t.x,y:t.z+.29},t.n));t.g.onclick=()=>open_(t);t.g.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();open_(t);}};svg.append(t.g);}
+ $('map').replaceChildren(svg);const by={};for(const t of T)(by[t.area]??=[]).push(t);
+ $('chips').replaceChildren(...Object.entries(by).map(([a,l])=>E('div',{class:'grp'},E('h3',{},a),E('div',{class:'chips'},...l.sort((p,q)=>p.ref.localeCompare(q.ref,'en',{numeric:true})).map(t=>t.c=E('button',{type:'button',on:()=>open_(t)},t.n,...(t.ref!=t.n?[E('small',{},t.ref.slice(t.n.length).replace(/[()]/g,'').trim())]:[])))))));}
+async function sync(){if(busy)return;const v=ver;try{const j=await api('/api/tables?full=1');if(v==ver&&!busy){R=j.reserved;draw();}$('net').hidden=true;}catch(e){$('net').textContent=e.message;$('net').hidden=false;}}
+async function start(){if(!T.length){T=await(await fetch('/staff/tables.json')).json();build();}R=(await api('/api/tables?full=1')).reserved;$('gate').hidden=true;$('app').hidden=false;$('map').scrollLeft=($('map').scrollWidth-$('map').clientWidth)/2;draw();}
+setInterval(()=>!document.hidden&&!$('app').hidden&&sync(),20000);
+(async()=>{try{const s=await api('/api/login');if(s.staff)await start();else gate(!!setup&&!s.ready,s.ready);}catch(e){gate(false);$('ge').textContent=e.message;}})();
+</script></body></html>

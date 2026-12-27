@@ -348,10 +348,11 @@ inst(new THREE.BoxGeometry(1.15,.05,.68),mat.white,domeT);inst(new THREE.Cylinde
 /* numbers and tap targets */
 const labels=new THREE.Group();scene.add(labels);const cache={};
 function badge(s,bg='#fff',fg='#142030'){const k=s+bg;if(cache[k])return cache[k];const t=tex(192,96,(g,w,h)=>{g.fillStyle=bg;g.beginPath();g.roundRect(10,14,w-20,h-28,34);g.fill();g.fillStyle=fg;g.font='700 50px Montserrat,Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(s,w/2,h/2+3);});return cache[k]=new THREE.SpriteMaterial({map:t,toneMapped:false,fog:false,depthTest:false});}
+const booked=new Set(info.filter(t=>t.n=='GM').map(t=>t.id)),signs3=new THREE.Group();scene.add(signs3);
 let rsv;function reserved(){return rsv||=new THREE.SpriteMaterial({map:tex(384,96,(g,w,h)=>{g.fillStyle='#ffb52e';g.beginPath();g.roundRect(8,12,w-16,h-24,36);g.fill();g.fillStyle='#1c1200';g.font='700 48px Montserrat,Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('Reserved',w/2,h/2+3);}),toneMapped:false,fog:false,depthTest:false});}
 {const t=info.find(q=>q.n=='GM'),gold=new THREE.MeshBasicMaterial({color:0xffb52e,toneMapped:false}),ring=new THREE.Mesh(new THREE.TorusGeometry(1.5,.035,8,64),gold);ring.rotation.x=PI/2;ring.position.set(t.x,.05,t.z);scene.add(ring);
- const card=new THREE.Group();card.position.set(t.x,.77,t.z);scene.add(card);const cm=new THREE.MeshBasicMaterial({map:tex(256,128,(g,w,h)=>{g.fillStyle='#ffb52e';g.fillRect(0,0,w,h);g.fillStyle='#1c1200';g.font='700 46px Montserrat,Arial';g.textAlign='center';g.fillText('Reserved',w/2,80);}),toneMapped:false});for(const q of[0,PI]){const m=new THREE.Mesh(new THREE.PlaneGeometry(.4,.2),cm);m.position.set(0,.11,q?-.012:.012);m.rotation.y=q;card.add(m);}}
-function drawLabels(){labels.clear();for(const k in cache)delete cache[k];for(const t of info){const vip=t.n=='GM',c=vip?['#ffb52e','#1c1200']:t.status=='booked'?['#ffb52e','#1c1200']:t.status=='occupied'?['#6b7078','#c9ced4']:t.zone.startsWith('Prem')?['#e7e9ec','#1a2430']:t.n=='GM'?['#5b3a8c','#fff']:['#12161c','#7fe0ff'];const s=new THREE.Sprite(vip?reserved():badge(t.n,...c));s.position.set(t.x,t.y,t.z);s.scale.set(vip?2.7:1.25,vip?.68:.625,1);s.userData=t;s.renderOrder=9;labels.add(s);t.sprite=s;
+ const cm=new THREE.MeshBasicMaterial({map:tex(256,128,(g,w,h)=>{g.fillStyle='#ffb52e';g.fillRect(0,0,w,h);g.fillStyle='#1c1200';g.font='700 46px Montserrat,Arial';g.textAlign='center';g.fillText('Reserved',w/2,80);}),toneMapped:false});const pg=new THREE.PlaneGeometry(.4,.2);scene.userData.signs=()=>{signs3.clear();for(const t of info)if(booked.has(t.id)){const card=new THREE.Group();const l=Math.hypot(t.x,t.z+3)||1,o=t.n=='GM'?0:t.kind[0]=='R'?.44:.24;card.position.set(t.x+t.x/l*o,.79,t.z+(t.z+3)/l*o);card.scale.setScalar(t.kind[0]=='R'&&t.n!='GM'?1.25:1);for(const q of[0,PI]){const m=new THREE.Mesh(pg,cm);m.position.set(0,.11,q?-.012:.012);m.rotation.y=q;card.add(m);}signs3.add(card);}};}
+function drawLabels(){labels.clear();for(const k in cache)delete cache[k];for(const t of info){const vip=t.n=='GM',c=booked.has(t.id)?['#ffb52e','#1c1200']:t.status=='booked'?['#ffb52e','#1c1200']:t.status=='occupied'?['#6b7078','#c9ced4']:t.zone.startsWith('Prem')?['#e7e9ec','#1a2430']:t.n=='GM'?['#5b3a8c','#fff']:['#12161c','#7fe0ff'];const s=new THREE.Sprite(vip?reserved():badge(t.n,...c));s.position.set(t.x,t.y,t.z);s.scale.set(vip?2.7:1.25,vip?.68:.625,1);s.userData=t;s.renderOrder=9;labels.add(s);t.sprite=s;
   if(!t.hit){const h=new THREE.Mesh(new THREE.CylinderGeometry(t.kind[0]=='R'?1.1:.62,t.kind[0]=='R'?1.1:.62,.9,10),new THREE.MeshBasicMaterial());h.position.set(t.x,.45,t.z);h.updateMatrixWorld();h.userData=t;t.hit=h;pick.push(h);}}}
 drawLabels();document.fonts?.load('700 50px Montserrat').then(drawLabels).catch(()=>{});
 
@@ -673,19 +674,21 @@ const PHONE='971506129150',inside=t=>t.zone.includes('ome');let sel=null,hov=nul
   t.area=inside(t)?'Inside the dome':t.kind[0]=='R'?(t.x>26?'Round table on the lawn, by the buffet':'Round table by the pool'):t.x>0?'Terrace edge, Burj Khalifa side':t.z>4.5?'Terrace edge, garden side':'Poolside, near the dance floor';});}
 const ringOf=c=>{const m=new THREE.Mesh(new THREE.RingGeometry(.88,1,56),new THREE.MeshBasicMaterial({color:c,transparent:true,toneMapped:false,depthWrite:false}));m.rotation.x=-PI/2;m.visible=false;scene.add(m);return m;};
 const hoverRing=ringOf(0xffffff),ringTo=(r,t)=>{r.visible=!!t;if(t){r.scale.setScalar(t.kind[0]=='R'?1.95:1.3);r.position.set(t.x,.06,t.z);}};
-function paint(){info.forEach(t=>t.status='available');drawLabels();}
+function paint(){drawLabels();scene.userData.signs();}
+let known='';async function loadBooked(){try{const r=await fetch('/api/tables');if(!r.ok)return;const l=(await r.json()).reserved,k=[...l].sort().join();if(k==known)return;known=k;for(const t of info)if(t.n!='GM')l.includes(t.id)?booked.add(t.id):booked.delete(t.id);paint();if(sel)cardText(sel);if(still)draw(tnow);}catch(e){}}
 function flyTo(p,g){orbit();if(still){camera.position.copy(p);controls.target.copy(g);controls.update();fly=null;}else fly={a:camera.position.clone(),b:controls.target.clone(),p,t:g,s:tnow};}
 function lookAt_(seat){const t=sel;if(!t)return;setRoof(false);setNums(false);press('views','v','');$('see1').setAttribute('aria-pressed',!seat);$('see2').setAttribute('aria-pressed',seat);camera.fov=seat?50:42;camera.updateProjectionMatrix();
   const q=new V3(0,1.9,inside(t)?-14:-3).sub(new V3(t.x,1.35,t.z));if(inside(t))q.x*=.25;q.normalize();const tall=camera.aspect<1;
   if(seat){const p=new V3(t.x,1.35,t.z).addScaledVector(q,-1.1);p.y=1.5;const g=p.clone().addScaledVector(q,6);g.y=1.6;flyTo(p,g);}
   else{const f=q.clone();f.y=0;f.normalize();const d=(t.kind[0]=='R'?4.3:inside(t)?2.5:3.1)*(tall?1.35:1),p=new V3(t.x,0,t.z).addScaledVector(f,-d);p.y=t.kind[0]=='R'?2.5:2.05;flyTo(p,new V3(t.x,tall?.45:.85,t.z));}}
 let back=null;
-function openT(t){if(!sel)back=walk?{p:camera.position.clone(),yaw,pitch}:null;sel=t;$('card').hidden=false;const vip=t.n=='GM';$('pt').textContent=vip?'Reserved table':t.title;$('pz').textContent=vip?'Inside the dome. This table is already booked.':t.area;$('send').hidden=vip;$('send').href=`https://wa.me/${PHONE}?text=${encodeURIComponent(`Hello B-Heaven, I like table ${t.ref}, ${t.area.toLowerCase()}. Is it available?`)}`;hov=null;tip();lookAt_(false);}
+function openT(t){if(!sel)back=walk?{p:camera.position.clone(),yaw,pitch}:null;sel=t;$('card').hidden=false;$('send').hidden=false;cardText(t);$('send').href=`https://wa.me/${PHONE}?text=${encodeURIComponent(`Hello B-Heaven, I like table ${t.ref}, ${t.area.toLowerCase()}. Is it available?`)}`;hov=null;tip();lookAt_(false);}
+function cardText(t){const b=booked.has(t.id);$('pt').textContent=t.n=='GM'?'Reserved table':t.title;$('pz').textContent=t.area+(b?'. This table is already reserved.':'');$('send').hidden=b;}
 function shut(){sel=null;$('card').hidden=true;}
 $('close').onclick=()=>{const b=back;shut();setNums(true);if(b){const d=dirOf(b.yaw,b.pitch);moveTo([b.p],b.p.clone().add(d));}else allTables();};addEventListener('keydown',e=>e.key=='Escape'&&sel&&$('close').onclick());$('see1').onclick=()=>lookAt_(false);$('see2').onclick=()=>lookAt_(true);
 const mouse=[0,0];
 function tip(){const el=$('tip');ringTo(hoverRing,hov);dom.style.cursor=hov?'pointer':'';if(!hov){el.hidden=true;return;}
-  const h=document.createElement('b'),p=document.createElement('p');h.textContent=hov.n=='GM'?'Reserved':hov.title;p.textContent=hov.n=='GM'?'Already booked':hov.area;el.replaceChildren(h,p);el.hidden=false;
+  const h=document.createElement('b'),p=document.createElement('p');h.textContent=hov.n=='GM'?'Reserved table':hov.title;p.textContent=booked.has(hov.id)?'Already reserved':hov.area;el.replaceChildren(h,p);el.hidden=false;
   const q=el.getBoundingClientRect();el.style.left=Math.min(innerWidth-q.width-8,mouse[0]+16)+'px';el.style.top=Math.max(8,Math.min(innerHeight-q.height-8,mouse[1]+16))+'px';}
 function hit(x,y){ray.setFromCamera(new THREE.Vector2(x/innerWidth*2-1,1-y/innerHeight*2),camera);const ok=q=>(open||!inside(q.object.userData)||walk);
   if(nums){const l=ray.intersectObjects(labels.children.filter(q=>q.visible),false).filter(ok)[0];if(l)return l.object.userData;}
@@ -757,7 +760,7 @@ function moveCam(now,dt){
   if(mv){const t=Math.min(1,(now-mv.s)/mv.d),k=ease(t);if(mv.c)camera.position.copy(mv.c.getPointAt(k));else camera.position.lerp(mv.end,k);if(mv.via){const q=THREE.MathUtils.smoothstep(k,.6,1),[y,p]=anglesTo(camera.position,mv.via.clone().lerp(mv.see,q)),w=Math.min(1,t*5);yaw=mv.y0+(((y-mv.y0+PI)%(2*PI)+2*PI)%(2*PI)-PI)*w;pitch=mv.p0+(p-mv.p0)*w;}else{yaw=mv.y0+mv.dy*k;pitch=mv.p0+(mv.p1-mv.p0)*k;}if(t==1){const d=mv.done;mv=null;d?.();}}
   else if(TR.on&&TR.t>=0){if(TR.auto){TR.t+=dt;yaw+=dt*.000012;}bars[TR.i].style.width=Math.min(100,TR.t/HOLD*100)+'%';if(TR.t>=HOLD&&TR.auto&&(TR.i<STOPS.length-1||TR.t>HOLD*3))tourGo(TR.i+1);}
   if(walk){camera.lookAt(camera.position.clone().add(dirOf(yaw,pitch)));}}
-paint();
+paint();loadBooked();setInterval(()=>!document.hidden&&loadBooked(),60000);document.addEventListener('visibilitychange',()=>!document.hidden&&loadBooked());
 window.__cam=()=>[...camera.position.toArray(),yaw,pitch].map(q=>+q.toFixed(1));
 window.__routes=()=>{let n=[];const P=[...STOPS.map(q=>q.at),[0,6],[-20,3],[20,8]];for(const a of P)for(const b of P){const c=[a,...route(a,b)];for(let i=1;i<c.length;i++)if(!clear_(c[i-1],c[i]))n.push([c[i-1],c[i]].join(">"));}return[n.length,[...new Set(n)].slice(0,8).join(" ; "),P.map(q=>ok_(...q)).join()];};
 window.__t={info,hit,openT,project:t=>{const v=new V3(t.x,.7,t.z).project(camera);return[(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight];}};
@@ -773,6 +776,7 @@ function draw(now){
   if(!$('intro').hidden&&!still)camera.lookAt(controls.target);
   const c=camera.position;const beh=g=>{const w=g===wingE?1:-1,dx=c.x-w*13,dz=c.z+42;return -w*dx*.7861+dz*.6181;};wingE.visible=beh(wingE)>3.4;wingW.visible=beh(wingW)>3.4;core.visible=c.z>-41.6&&(wingE.visible||wingW.visible||c.z>-20);front.visible=true;
   if(c.y<SY+1)c.y=SY+1;else if(c.y<.5&&c.z<16.5&&Math.abs(c.x)<34&&c.z>-41)c.y=.5;tower2.visible=c.x<40&&c.y<45;far.visible=c.y<50;
+  signs3.children.forEach(o=>o.rotation.y=Math.atan2(c.x-o.position.x,c.z-o.position.z));
   labels.children.forEach(s=>{const d=s.position.distanceTo(c),k=THREE.MathUtils.clamp(d*.034,.55,1.75);const vip=s.userData.n=='GM';s.scale.set(vip?k*2.1:k,vip?k*.525:k/2,1);s.visible=(open||!s.userData.zone.includes('ome')||walk)&&(!walk||d<15);});
   if(!still){water.material.uniforms.time.value=now/1000;if(fwP.visible)fwTick(now/1000);}
   if(cubeDue&&!window.__stub){cubeDue=0;shine();}
