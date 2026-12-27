@@ -10,6 +10,8 @@ const OK = { o: 1, f: 1, x: 1 };
 const clean = (v) => (typeof v === 'string' && Object.prototype.hasOwnProperty.call(OK, v) ? v : 'o');
 
 module.exports = async (req, res) => {
+  // Per-table bookings share this function to stay under the Hobby plan's function limit.
+  if (req.query && req.query.kind === 'tables') return require('./_tables')(req, res);
   try {
     if (req.method === 'GET') {
       const [flat] = await kvPipeline([['HGETALL', KEY]]);
