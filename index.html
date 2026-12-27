@@ -76,7 +76,7 @@ input:focus-visible,textarea:focus-visible{outline:3px solid #ffd75e;outline-off
 <div id="load">Loading the 3D floor…</div>
 <script type="importmap">{"imports":{"three":"/vendor/three/three.module.js","three/addons/":"/vendor/three/"}}</script>
 <script>
-addEventListener('error',e=>{const l=document.getElementById('load');if(l)l.textContent='The 3D view could not start. It needs an internet connection and a browser with WebGL.'},true);
+addEventListener('error',e=>{const l=document.getElementById('load');if(l&&!l.dataset.f){l.dataset.f=1;const d=document.createElement('div'),p=document.createElement('p'),k=document.createElement('a');p.textContent='The 3D view cannot open on this device. You can still request a table with us directly.';k.textContent='Request a table on WhatsApp';k.href='https://wa.me/971506129150?text='+encodeURIComponent('Hello B-Heaven, I would like to request a table.');k.style.cssText='display:inline-block;background:#f3ead9;color:#152030;font-weight:600;text-decoration:none;padding:14px 22px;border-radius:10px';d.append(p,k);l.replaceChildren(d);l.style.zIndex=9;}},true);
 </script>
 <script type="module">
 import * as THREE from 'three';
