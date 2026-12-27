@@ -47,16 +47,16 @@ input:focus-visible,textarea:focus-visible{outline:3px solid #ffd75e;outline-off
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.two input{padding:8px 6px;font-size:15px}
 #pan .save{background:#152030;color:#fff;width:100%;margin-top:14px;min-height:48px}#pan .save:disabled{background:#9aa1a8;cursor:default}
 #back{position:fixed;left:16px;top:72px;background:#ffc23d;color:#1c1200;min-height:48px;padding:0 18px;z-index:3}#pan a.save{display:grid;place-items:center;border-radius:8px;font-weight:600;font-size:16px;text-decoration:none}#pan a.save:focus-visible{outline:3px solid #ffd75e}#pan .see{width:100%;margin-top:12px;border:1px solid #8d99a6}#pan .fine{color:#4b5560}#msg:empty{display:none}#msg{min-height:20px;color:#8f1d1f}#rows button{display:block;width:100%;text-align:left;white-space:normal;padding:9px 6px;border-top:1px solid #d5ccbd;border-radius:0;font-weight:500;overflow-wrap:anywhere}
-#card{position:fixed;z-index:4;left:20px;top:84px;width:300px;background:#f7f3ecf2;color:#152030;border-radius:14px;padding:16px;box-shadow:0 10px 34px #0006}#card h2{margin:0;font-size:19px;padding-right:40px}#card p{margin:2px 0 0;font-size:14px}#card button{color:#152030}
-#card .x{position:absolute;right:6px;top:6px;width:44px;padding:0;font-size:22px}.seg2{display:grid;grid-template-columns:1fr 1.5fr;gap:4px;margin-top:12px;background:#e2dbcf;border-radius:10px;padding:3px}.seg2 button{padding:0 4px}#card .seg2 button[aria-pressed=true]{background:#152030;color:#fff}
-#card a{display:block;text-align:center;margin-top:10px;padding:11px;color:#152030;font-weight:600;font-size:14px}#card a:focus-visible{outline:3px solid #ffd75e}
-@media(max-width:860px){#card{top:auto;bottom:124px;left:10px;right:10px;width:auto;padding:12px 14px}#card a{margin-top:4px}}
+#card{position:fixed;z-index:4;left:20px;top:84px;width:370px;background:#f7f3ecf5;color:#152030;border-radius:14px;padding:12px 14px;box-shadow:0 10px 34px #0006}#card h2{margin:0;font-size:18px;padding-right:44px}#card p{margin:1px 44px 0 0;font-size:14px}#card button{color:#152030}
+#card .x{position:absolute;right:4px;top:4px;width:44px;padding:0;font-size:22px}.act{display:flex;gap:8px;margin-top:10px}.seg2{display:flex;flex:1.15;gap:2px;background:#e2dbcf;border-radius:10px;padding:2px}.seg2 button{flex:1;padding:0 6px;font-size:14px}#card .seg2 button[aria-pressed=true]{background:#152030;color:#fff}
+#card a{flex:1;display:grid;place-items:center;border-radius:10px;padding:0 10px;min-height:48px;background:#0f6b4f;color:#fff;font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap}#card a:hover{background:#0b5740}#card a:focus-visible{outline:3px solid #2f6fd0;outline-offset:2px}
+@media(max-width:860px){#card{top:auto;bottom:max(10px,env(safe-area-inset-bottom));left:10px;right:10px;width:auto}body:has(#card:not([hidden])) #ui,body:has(#card:not([hidden])) #top p{display:none}}
 #intro{position:fixed;inset:0;z-index:5;display:flex;align-items:flex-end;justify-content:center;padding:0 20px max(7vh,28px);background:linear-gradient(#0a101800 35%,#0a1018f2 88%);text-align:center}
 #intro h2{margin:0;font-size:clamp(30px,6vw,50px);font-weight:600;line-height:1.08}#intro p{margin:12px auto 22px;max-width:34em;font-size:17px}
 .big{min-height:54px;padding:0 28px;border-radius:12px;font-size:17px;background:#f3ead9;color:#152030;margin:5px}.big:hover{background:#fff}.two_{background:#ffffff26;color:#fff}.two_:hover{background:#ffffff40}
 #tc{position:fixed;z-index:4;left:50%;bottom:18px;transform:translateX(-50%);width:min(560px,calc(100% - 20px));background:#0f1822e6;border-radius:16px;padding:14px 16px 10px}
-#bars{display:flex;gap:4px;margin:-6px 0 4px}#bars button{flex:1;min-height:26px;padding:0;border-radius:0;background:none;position:relative}#bars i{position:absolute;left:0;right:0;top:11px;height:4px;border-radius:2px;background:#ffffff3d;overflow:hidden}#bars b{display:block;height:100%;width:0;background:#f3ead9}
-#tc h2{margin:0;font-size:20px}#tc p{margin:3px 0 0;font-size:15px;min-height:2.8em}.tb{display:flex;gap:4px;margin-top:8px}.tb button{flex:1}.tb .nx{background:#f3ead9;color:#152030;flex:1.5}.tb .nx:hover{background:#fff}
+#bars{display:flex;gap:4px;margin:-6px 0 4px}#bars span{flex:1;height:26px;position:relative}#bars i{position:absolute;left:0;right:0;top:11px;height:4px;border-radius:2px;background:#ffffff3d;overflow:hidden}#bars b{display:block;height:100%;width:0;background:#f3ead9}
+#tc h2{margin:0;font-size:20px}#tc p{margin:3px 0 0;font-size:15px;min-height:2.8em}.tb{display:flex;justify-content:flex-end;margin-top:2px}.tb button{background:#ffffff1c}
 body.tour #top p,body.intro #top{display:none}
 @media(max-width:640px){.big{width:100%;margin:5px 0}#tc{bottom:10px}#tc p{font-size:14px}}
 [hidden]{display:none!important}.g{max-width:100%;overflow-x:auto}.g button{flex:none}
@@ -69,13 +69,13 @@ body.tour #top p,body.intro #top{display:none}
 <div id="tip" hidden></div>
 <section id="card" hidden aria-label="Table">
   <button class="x" id="close" aria-label="Close">×</button><h2 id="pt"></h2><p id="pz"></p>
-  <div class="seg2"><button id="see1" aria-pressed="true">The table</button><button id="see2" aria-pressed="false">View from your seat</button></div>
-  <a id="send" target="_blank" rel="noopener" href="https://wa.me/971506129150">Ask for this table on WhatsApp</a>
+  <div class="act"><div class="seg2"><button id="see1" aria-pressed="true">Table</button><button id="see2" aria-pressed="false">Your seat</button></div>
+  <a id="send" target="_blank" rel="noopener" href="https://wa.me/971506129150">Ask on WhatsApp</a></div>
 </section>
 <section id="intro"><div><h2>Step inside B·HEAVEN</h2><p>Walk the red carpet, the pool and the dome, and see your table before you arrive.</p>
   <button id="go1" class="big">Start the tour</button><button id="go2" class="big two_">Explore on my own</button></div></section>
-<section id="tc" hidden aria-label="Guided tour"><div id="bars"></div><div class="tx" aria-live="polite"><h2 id="tt"></h2><p id="tp"></p></div>
-  <div class="tb"><button id="prev">Back</button><button id="pause">Pause</button><button id="next" class="nx">Next</button><button id="end">Leave tour</button></div></section>
+<section id="tc" hidden aria-label="Guided tour"><div id="bars" aria-hidden="true"></div><div class="tx" aria-live="polite"><h2 id="tt"></h2><p id="tp"></p></div>
+  <div class="tb"><button id="end">Leave tour</button></div></section>
 <div id="ui" hidden>
   <div class="g"><button id="tour">Tour</button><button id="map">All tables</button></div>
   <div class="g" id="modes"><button data-m="day">Day</button><button data-m="sunset">Sunset</button><button data-m="night">Night</button></div>
@@ -385,8 +385,7 @@ drawLabels();document.fonts?.load('700 50px Montserrat').then(drawLabels).catch(
   scene.add(sh(new THREE.Mesh(mergeGeometries(bars),mat.dark)));
   hedge(-w/2,z0+.75,-4.6,z0+.75,.5,.45,16,.35);hedge(4.6,z0+.75,w/2,z0+.75,.5,.45,16,.35);
   for(const s of[-1,1]){hedge(s*(w/2+.65),z0,s*(w/2+.65),z1,.4,.4,14,.4);for(let i=0;i<6;i++){const zz=z0-1-i*2.9;cyl(.28,.22,.45,mat.pot,s*13.8,0,zz);bush(s*13.8,.85,zz,.42,.42,.42,130,30);}}
-  const c=box(2.9,.03,20,mat.carpet,-11.4,.004,-30);c.castShadow=false; // red carpet on the dance floor side
-  for(let i=0;i<4;i++)box(2.9,.035,.12,M(0xa9927a),11.4,.004,-23-i*4);
+  for(const s of[-1,1])box(2.9,.03,20,mat.carpet,s*11.4,.004,-30).castShadow=false; // red carpets, one each side of the glass roof
   for(const s of[-1,1])for(let i=0;i<3;i++){const zz=-20.6-i*0,x=s*11.4+(i-1)*1.55;if(i==1)continue;cyl(.2,.22,.04,mat.gold,x,0,zz);cyl(.03,.03,1,mat.gold,x,0,zz,scene,10);put(new THREE.SphereGeometry(.06,12,8),mat.gold,x,1.03,zz);}
 }
 /* dance floor */
@@ -678,8 +677,8 @@ function paint(){drawLabels();scene.userData.signs();}
 let known='';async function loadBooked(){try{const r=await fetch('/api/tables');if(!r.ok)return;const l=(await r.json()).reserved,k=[...l].sort().join();if(k==known)return;known=k;for(const t of info)if(t.n!='GM')l.includes(t.id)?booked.add(t.id):booked.delete(t.id);paint();if(sel)cardText(sel);if(still)draw(tnow);}catch(e){}}
 function flyTo(p,g){orbit();if(still){camera.position.copy(p);controls.target.copy(g);controls.update();fly=null;}else fly={a:camera.position.clone(),b:controls.target.clone(),p,t:g,s:tnow};}
 function lookAt_(seat){const t=sel;if(!t)return;setRoof(false);setNums(false);press('views','v','');$('see1').setAttribute('aria-pressed',!seat);$('see2').setAttribute('aria-pressed',seat);camera.fov=seat?50:42;camera.updateProjectionMatrix();
-  const q=new V3(0,1.9,inside(t)?-14:-3).sub(new V3(t.x,1.35,t.z));if(inside(t))q.x*=.25;q.normalize();const tall=camera.aspect<1;
-  if(seat){const p=new V3(t.x,1.35,t.z).addScaledVector(q,-1.1);p.y=1.5;const g=p.clone().addScaledVector(q,6);g.y=1.6;flyTo(p,g);}
+  const side=!inside(t)&&t.z>-.5&&Math.abs(t.x)>8,q=(side?new V3(Math.sign(t.x)*10.5,1.9,-12):new V3(0,1.9,inside(t)?-14:-3)).sub(new V3(t.x,1.35,t.z));if(inside(t))q.x*=.25;q.normalize();const tall=camera.aspect<1;
+  if(seat){const p=new V3(t.x,1.35,t.z).addScaledVector(q,t.kind[0]=='R'?-.95:-.5);p.y=1.42;const g=p.clone().addScaledVector(q,6);g.y=1.3;flyTo(p,g);}
   else{const f=q.clone();f.y=0;f.normalize();const d=(t.kind[0]=='R'?4.3:inside(t)?2.5:3.1)*(tall?1.35:1),p=new V3(t.x,0,t.z).addScaledVector(f,-d);p.y=t.kind[0]=='R'?2.5:2.05;flyTo(p,new V3(t.x,tall?.45:.85,t.z));}}
 let back=null;
 function openT(t){if(!sel)back=walk?{p:camera.position.clone(),yaw,pitch}:null;sel=t;$('card').hidden=false;$('send').hidden=false;cardText(t);$('send').href=`https://wa.me/${PHONE}?text=${encodeURIComponent(`Hello B-Heaven, I like table ${t.ref}, ${t.area.toLowerCase()}. Is it available?`)}`;hov=null;tip();lookAt_(false);}
@@ -724,11 +723,11 @@ const spot=ringOf(0xffc23d);spot.scale.setScalar(.45);
 function floorAt(x,y){ray.setFromCamera(new THREE.Vector2(x/innerWidth*2-1,1-y/innerHeight*2),camera);const p=ray.ray.intersectPlane(new THREE.Plane(new V3(0,1,0),0),new V3());return p&&p.distanceTo(camera.position)<(walk?32:140)&&ok_(p.x,p.z)?p:null;}
 const busy=()=>!$('intro').hidden||!$('tc').hidden;
 dom.addEventListener('pointerdown',e=>{dn=[e.clientX,e.clientY];drag=walk?[e.clientX,e.clientY]:null;hov=null;tip();spot.visible=false;try{dom.setPointerCapture(e.pointerId);}catch(_){}});
-dom.addEventListener('pointermove',e=>{if(drag&&e.buttons){const k=.0042*camera.fov/52;yaw+=(e.clientX-drag[0])*k;pitch=THREE.MathUtils.clamp(pitch+(e.clientY-drag[1])*k,-.9,1.1);drag=[e.clientX,e.clientY];if(mv&&Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>8){if(TR.on)pauseT(true);mv=null;}return;}
+dom.addEventListener('pointermove',e=>{if(drag&&e.buttons){if(TR.on){if(mv)return void(drag=[e.clientX,e.clientY]);TR.look=1500;}const k=.0042*camera.fov/52;yaw+=(e.clientX-drag[0])*k;pitch=THREE.MathUtils.clamp(pitch+(e.clientY-drag[1])*k,-.9,1.1);drag=[e.clientX,e.clientY];if(mv&&Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>8)mv=null;return;}
   if(e.pointerType!='touch'&&!e.buttons&&!busy()&&!sel){const p=hov?null:floorAt(e.clientX,e.clientY);spot.visible=!!p;if(p)spot.position.set(p.x,.07,p.z);}});
 dom.addEventListener('pointerup',e=>{const was=dn;drag=dn=null;if(!was||Math.hypot(e.clientX-was[0],e.clientY-was[1])>7||busy())return;const t=hit(e.clientX,e.clientY);if(t)return openT(t);if(sel)return;const p=floorAt(e.clientX,e.clientY);if(p){walkTo(p.x,p.z);spot.visible=true;spot.position.set(p.x,.07,p.z);}});
 dom.addEventListener('wheel',e=>{if(walk&&!busy()&&!mv)step(e.deltaY<0?1.6:-1.6,0);},{passive:true});
-addEventListener('keydown',e=>{const k={ArrowUp:[1.4,0],w:[1.4,0],ArrowDown:[-1.4,0],s:[-1.4,0],a:[1.1,1],d:[-1.1,1]}[e.key];if(TR.on){if(e.key=='ArrowRight')tourGo(TR.i+1);if(e.key=='ArrowLeft')tourGo(TR.i-1);return;}
+addEventListener('keydown',e=>{const k={ArrowUp:[1.4,0],w:[1.4,0],ArrowDown:[-1.4,0],s:[-1.4,0],a:[1.1,1],d:[-1.1,1]}[e.key];if(TR.on){if(e.key=='Escape')$('end').click();return;}
   if(!walk||busy()||sel)return;if(k&&!mv)step(...k);if(e.key=='ArrowLeft')yaw+=.12;if(e.key=='ArrowRight')yaw-=.12;});
 /* -------------------------------------------------------------------- tour */
 const v=(x,y,z)=>new V3(x,y,z),STOPS=[
@@ -740,25 +739,23 @@ const v=(x,y,z)=>new V3(x,y,z),STOPS=[
  {h:'The dance floor',p:'Lit from below, between the pool and the poolside tables.',at:[-23.6,-15.6],see:v(-13.5,1.0,-8.2)},
  {h:'The Burj Khalifa view',p:'Look up at midnight. The fireworks are straight ahead.',at:[-12.6,-9.4],see:v(2.05,3.9,-1.6),fire:1},
 ];
-const TR={on:false,i:0,t:0,auto:!still},HOLD=6500;
-STOPS.forEach((q,i)=>{const b=document.createElement('button');b.ariaLabel=`${i+1}. ${q.h}`;b.innerHTML='<i><b></b></i>';b.onclick=()=>tourGo(i);$('bars').append(b);});
+const TR={on:false,i:0,t:0,auto:true,look:0},HOLD=6500;
+STOPS.forEach((q,i)=>{const b=document.createElement('span');b.innerHTML='<i><b></b></i>';$('bars').append(b);});
 const bars=[...$('bars').querySelectorAll('b')];
-function pauseT(p){TR.auto=!p;$('pause').textContent=p?'Play':'Pause';}
 function tourGo(i){if(i<0)i=0;if(i>=STOPS.length)return finish();const q=STOPS[i],first=!TR.on||camera.position.y>4||camera.position.y<0;TR.on=true;TR.i=i;TR.t=-1;document.body.classList.add('tour');$('tc').hidden=false;$('ui').hidden=true;$('intro').hidden=true;document.body.classList.remove('intro');shut();setNums(false);spot.visible=false;
-  $('tt').textContent=q.h;$('tp').textContent=q.p;$('prev').disabled=!i;$('prev').style.opacity=i?1:.4;$('next').textContent=i==STOPS.length-1?'See the tables':'Next';bars.forEach((b,k)=>b.style.width=k<i?'100%':'0');
+  $('tt').textContent=q.h;$('tp').textContent=q.p;bars.forEach((b,k)=>b.style.width=k<i?'100%':'0');
   if(!!q.fire!==fwOn)fireworks(!!q.fire);const o={done:()=>{TR.t=0;}};
   if(camera.position.y<0){if(!walk)eye();const a=camera.position;moveTo([v(a.x*.6+12,8,42),v(25,15,12),v(19,12,-14),v(1,7,-24),v(q.at[0],EYE,q.at[1])],q.see,{...o,time:8.5,via:v(0,2.6,1)});}else walkTo(q.at[0],q.at[1],q.see,o);}
 function finish(){TR.on=false;document.body.classList.remove('tour');$('tc').hidden=true;$('ui').hidden=false;if(fwOn)fireworks(false);allTables();}
 function allTables(){shut();$('ui').hidden=false;go('hotel');setNums(true);}
 function explore(){$('intro').hidden=true;document.body.classList.remove('intro');$('ui').hidden=false;setNums(true);go('hotel');}
-$('go1').onclick=$('tour').onclick=()=>{pauseT(still);tourGo(0);};$('go2').onclick=explore;$('map').onclick=()=>{shut();if(!still)setNums(true);go('plan');};
-$('next').onclick=()=>tourGo(TR.i+1);$('prev').onclick=()=>tourGo(TR.i-1);$('pause').onclick=()=>pauseT(TR.auto);
+$('go1').onclick=$('tour').onclick=()=>{TR.auto=true;tourGo(0);};$('go2').onclick=explore;$('map').onclick=()=>{shut();if(!still)setNums(true);go('plan');};
 $('end').onclick=()=>{TR.on=false;document.body.classList.remove('tour');$('tc').hidden=true;$('ui').hidden=false;if(fwOn)fireworks(false);setNums(true);};
 let introT=0;
 function moveCam(now,dt){
   if(!$('intro').hidden&&!still){introT+=dt;const a=Math.sin(introT*.00011)*.33;const tall=camera.aspect<1,R=tall?104:62,A=tall?a*.35+.05:a+.21;camera.position.set(Math.sin(A)*R,-6.4+3*(1-Math.cos(introT*.00009)),Math.cos(A)*R);controls.target.set(0,tall?-3:5.5,0);}
   if(mv){const t=Math.min(1,(now-mv.s)/mv.d),k=ease(t);if(mv.c)camera.position.copy(mv.c.getPointAt(k));else camera.position.lerp(mv.end,k);if(mv.via){const q=THREE.MathUtils.smoothstep(k,.6,1),[y,p]=anglesTo(camera.position,mv.via.clone().lerp(mv.see,q)),w=Math.min(1,t*5);yaw=mv.y0+(((y-mv.y0+PI)%(2*PI)+2*PI)%(2*PI)-PI)*w;pitch=mv.p0+(p-mv.p0)*w;}else{yaw=mv.y0+mv.dy*k;pitch=mv.p0+(mv.p1-mv.p0)*k;}if(t==1){const d=mv.done;mv=null;d?.();}}
-  else if(TR.on&&TR.t>=0){if(TR.auto){TR.t+=dt;yaw+=dt*.000012;}bars[TR.i].style.width=Math.min(100,TR.t/HOLD*100)+'%';if(TR.t>=HOLD&&TR.auto&&(TR.i<STOPS.length-1||TR.t>HOLD*3))tourGo(TR.i+1);}
+  else if(TR.on&&TR.t>=0){if(TR.look>0){if(!drag)TR.look-=dt;}else if(TR.auto){TR.t+=dt;yaw+=dt*.000012;}bars[TR.i].style.width=Math.min(100,TR.t/HOLD/(TR.i==STOPS.length-1&&TR.auto?2:1)*100)+'%';if(TR.t>=HOLD&&TR.auto&&(TR.i<STOPS.length-1||TR.t>HOLD*2))tourGo(TR.i+1);}
   if(walk){camera.lookAt(camera.position.clone().add(dirOf(yaw,pitch)));}}
 paint();loadBooked();setInterval(()=>!document.hidden&&loadBooked(),60000);document.addEventListener('visibilitychange',()=>!document.hidden&&loadBooked());
 window.__cam=()=>[...camera.position.toArray(),yaw,pitch].map(q=>+q.toFixed(1));
@@ -785,7 +782,7 @@ function draw(now){
 setMode('night');setNums(false);go('street',true);
 const q=new URLSearchParams(location.search);
 window.__fire=(T,m)=>{let t=100;setMode('night');setFw(true);setNums(false);if(m){go(m,true);}else go('fire',true);const p=renderer.render;renderer.render=()=>{};while(t<100+T){t+=1/30;draw(t*1000);}renderer.render=p;draw(t*1000);};
-if(location.hash=='#fireworks')setTimeout(()=>{pauseT(true);tourGo(STOPS.length-1);},300);
+if(location.hash=='#fireworks')setTimeout(()=>{TR.auto=false;tourGo(STOPS.length-1);},300);
 window.__draw=()=>draw(1234);window.__fly=()=>{if(fly){camera.position.copy(fly.p);controls.target.copy(fly.t);fly=null;}};
 window.__shot=(v,m,n=true)=>{setMode(m);setNums(n);go(v,true);draw(1234);return[renderer.info.render.calls,renderer.info.render.triangles];};
 $('load').remove();
