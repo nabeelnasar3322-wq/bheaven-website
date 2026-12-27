@@ -36,15 +36,6 @@
           "value": "public, max-age=604800, stale-while-revalidate=86400"
         }
       ]
-    },
-    {
-      "source": "/staff(.*)",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "no-store"
-        }
-      ]
     }
   ]
 }

@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Choose your table in 3D | B-Heaven Dubai</title>
-<meta name="description" content="Walk around the B-Heaven pool terrace and dome in 3D, see the view from each table, and send your table request on WhatsApp.">
+<title>See your table in 3D | B-Heaven Dubai</title>
+<meta name="description" content="Walk around the B-Heaven pool terrace and dome in 3D. See every table up close and the view from your seat, by day, at sunset and at night.">
 <meta name="robots" content="noindex,follow">
 <link rel="canonical" href="https://bheaven-tables.vercel.app/">
 <meta name="theme-color" content="#20344d">
 <meta property="og:type" content="website"><meta property="og:site_name" content="B-Heaven by Barceló">
-<meta property="og:title" content="Choose your table at B-Heaven Dubai"><meta property="og:description" content="See the terrace, the dome and the view from every table in 3D, then request yours on WhatsApp.">
+<meta property="og:title" content="See your table at B-Heaven Dubai"><meta property="og:description" content="The terrace, the dome and the view from every table in 3D, by day, at sunset and at night.">
 <meta property="og:url" content="https://bheaven-tables.vercel.app/"><meta property="og:image" content="https://bheaven-tables.vercel.app/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.ico">
@@ -47,25 +47,22 @@ input:focus-visible,textarea:focus-visible{outline:3px solid #ffd75e;outline-off
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.two input{padding:8px 6px;font-size:15px}
 #pan .save{background:#152030;color:#fff;width:100%;margin-top:14px;min-height:48px}#pan .save:disabled{background:#9aa1a8;cursor:default}
 #back{position:fixed;left:16px;top:72px;background:#ffc23d;color:#1c1200;min-height:48px;padding:0 18px;z-index:3}#pan a.save{display:grid;place-items:center;border-radius:8px;font-weight:600;font-size:16px;text-decoration:none}#pan a.save:focus-visible{outline:3px solid #ffd75e}#pan .see{width:100%;margin-top:12px;border:1px solid #8d99a6}#pan .fine{color:#4b5560}#msg:empty{display:none}#msg{min-height:20px;color:#8f1d1f}#rows button{display:block;width:100%;text-align:left;white-space:normal;padding:9px 6px;border-top:1px solid #d5ccbd;border-radius:0;font-weight:500;overflow-wrap:anywhere}
+#card{position:fixed;z-index:4;left:20px;top:84px;width:300px;background:#f7f3ecf2;color:#152030;border-radius:14px;padding:16px;box-shadow:0 10px 34px #0006}#card h2{margin:0;font-size:19px;padding-right:40px}#card p{margin:2px 0 0;font-size:14px}#card button{color:#152030}
+#card .x{position:absolute;right:6px;top:6px;width:44px;padding:0;font-size:22px}.seg2{display:grid;grid-template-columns:1fr 1.5fr;gap:4px;margin-top:12px;background:#e2dbcf;border-radius:10px;padding:3px}.seg2 button{padding:0 4px}#card .seg2 button[aria-pressed=true]{background:#152030;color:#fff}
+#card a{display:block;text-align:center;margin-top:10px;padding:11px;color:#152030;font-weight:600;font-size:14px}#card a:focus-visible{outline:3px solid #ffd75e}
+@media(max-width:860px){#card{top:auto;bottom:128px;left:10px;right:10px;width:auto;padding:12px 14px}#card a{margin-top:4px}}
 [hidden]{display:none!important}.g{max-width:100%;overflow-x:auto}.g button{flex:none}
 @media(max-width:860px){#bk{top:66px;left:16px;right:16px;justify-content:flex-start}#pan{top:auto;bottom:0;left:0;right:0;width:auto;max-height:72%;border-radius:16px 16px 0 0}#cnt span.c{padding:0 7px;font-size:13px}}
 @media(max-width:640px){button{padding:0 10px;font-size:13px}#ui{padding:8px;gap:6px}h1{font-size:19px}}
 </style>
 </head>
 <body>
-<div id="top"><h1>B·HEAVEN</h1><p id="info">Tap a table to choose it</p></div>
-<button id="back" hidden></button>
+<div id="top"><h1>B·HEAVEN</h1><p id="info">Tap a table to see it up close</p></div>
 <div id="tip" hidden></div>
-<section id="pan" hidden aria-label="Table request">
-  <button class="x" id="close" aria-label="Close">×</button>
-  <form id="form" novalidate><h2 id="pt"></h2><p id="pz"></p><p id="avail" aria-live="polite"></p>
-    <button type="button" class="see" id="see">See the view from this table</button>
-    <div id="det"><label for="gname">Your name</label><input id="gname" maxlength="80" autocomplete="name">
-      <div class="two"><div><label for="gdate">Date</label><input id="gdate" type="date"></div><div><label for="gtime">Time</label><input id="gtime" type="time"></div></div>
-      <label for="guests">Number of guests</label><input id="guests" type="number" min="1" max="60" inputmode="numeric">
-      <label for="note">Special request (optional)</label><textarea id="note" rows="2" maxlength="300"></textarea></div>
-    <a class="save" id="send" target="_blank" rel="noopener" href="https://wa.me/971506129150">Send request on WhatsApp</a>
-    <p id="msg" role="status"></p><p class="fine">This is a request. Your table is booked once our team confirms on WhatsApp, +971 50 612 9150.</p></form>
+<section id="card" hidden aria-label="Table">
+  <button class="x" id="close" aria-label="Close">×</button><h2 id="pt"></h2><p id="pz"></p>
+  <div class="seg2"><button id="see1" aria-pressed="true">The table</button><button id="see2" aria-pressed="false">View from your seat</button></div>
+  <a id="send" target="_blank" rel="noopener" href="https://wa.me/971506129150">Ask for this table on WhatsApp</a>
 </section>
 <div id="ui">
   <div class="g" id="views"><button data-v="hotel">Terrace</button><button data-v="dome">Dome</button><button data-v="pool">Pool</button><button data-v="burj">Burj view</button><button data-v="street">Hotel</button><button data-v="plan">Map</button></div>
@@ -603,7 +600,7 @@ function fwTick(t){
   if(fwOn&&t>fwJet){jets(t);fwJet=t+.17;}
   if(fwOn)fwOff=t+5;else if(t>fwOff){fwP.visible=false;fwL.intensity=0;return;}
   touch();fwU.t.value=t;fwU.px.value=renderer.domElement.height/Math.tan(camera.fov*PI/360)/2;fwGlow*=.965;fwL.intensity+=((fwOn?.1:0)+fwGlow*.55-fwL.intensity)*.09;}
-function setFw(v){fwOn=v;$('fw').setAttribute('aria-pressed',v);if(v){if(mode!='night')setMode('night');go('fire');fwP.visible=true;fwNext=fwJet=0;fwStep=0;if(still){for(let k=0;k<9;k++){jets(9-k*.12);}for(let k=0;k<6;k++)shell(8.7-k*.25,1.05+(k-2.5)*.16,.24+k%3*.09,300);burst(BJ.x,72,BJ.z,16,8.6,140,5,'peony');fwTick(9.2);fwL.intensity=.2;fwP.visible=true;}}else if(still)fwP.visible=false;}
+function setFw(v){fwOn=v;$('fw').setAttribute('aria-pressed',v);if(v){if(mode!='night')setMode('night');if(!sel)go('fire');fwP.visible=true;fwNext=fwJet=0;fwStep=0;if(still){for(let k=0;k<9;k++){jets(9-k*.12);}for(let k=0;k<6;k++)shell(8.7-k*.25,1.05+(k-2.5)*.16,.24+k%3*.09,300);burst(BJ.x,72,BJ.z,16,8.6,140,5,'peony');fwTick(9.2);fwL.intensity=.2;fwP.visible=true;}}else if(still)fwP.visible=false;}
 /* ------------------------------------------------------------------- views */
 const VIEWS={fire:{p:[-10.6,1.7,-8],t:[.45,4.75,-2.4],f:38},street:{p:[13,-6.6,60],t:[0,5.5,0]},burj:{p:[-10.6,1.7,-8],t:[2.05,3.1,-1.1]},hotel:{p:[7,27,-39],t:[0,0,-4.5]},pool:{p:[3.4,1.75,-15],t:[-.2,2.7,2]},dome:{p:[0,15,-6.5],t:[0,0,6.9],open:1},plan:{p:[0,66,-6.02],t:[0,0,-6],open:1}};
 let fly=null,open=false,nums=true;const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -612,44 +609,28 @@ function fit(v,n){const a=camera.aspect,t=new V3(...v.t),p=new V3(...v.p);const 
 function go(n,now){setNums(n!='street');const v=VIEWS[n];camera.fov=v.f||42;camera.updateProjectionMatrix();const[p,t]=fit(v,n);setRoof(!!v.open);press('views','v',n);controls.maxDistance=230;
   if(n=='plan')p.set(0,p.y,t.z+.02);
   if(now||still){camera.position.copy(p);controls.target.copy(t);controls.update();fly=null;}else fly={a:camera.position.clone(),b:controls.target.clone(),p,t,s:performance.now()};}
-$('views').onclick=e=>e.target.dataset.v&&go(e.target.dataset.v);$('modes').onclick=e=>e.target.dataset.m&&setMode(e.target.dataset.m);
+$('views').onclick=e=>{if(e.target.dataset.v){shut();go(e.target.dataset.v);}};$('modes').onclick=e=>e.target.dataset.m&&setMode(e.target.dataset.m);
 $('roof').onclick=()=>setRoof(!open);$('fw').onclick=()=>setFw(!fwOn);const setNums=v=>{nums=labels.visible=v;$('nums').setAttribute('aria-pressed',v);};$('nums').onclick=()=>setNums(!nums);
 controls.addEventListener('start',()=>{fly=null;press('views','v','');});
 const ray=new THREE.Raycaster();let dn;const dom=renderer.domElement;
-/* ------------------------------------------------------------ guest choice
-   Which tables are not available comes from /api/tables, set by staff at /staff/. */
-let busyT=new Set(),known=false,askNo=0;
-async function check(){const d=$('gdate').value,n=++askNo;if(!d)return false;
-  try{const q=await fetch('/api/tables?date='+encodeURIComponent(d),{cache:'no-store'});if(!q.ok)throw 0;const j=await q.json();if(n!==askNo)return known;busyT=new Set(j.taken);known=true;}
-  catch(_){if(n===askNo){busyT=new Set();known=false;}}
-  paint();if(sel)$('avail').textContent=availText();return known;}
-const availText=()=>!known?'Our team will confirm if this table is free on your date.':taken(sel)?'Not available on this date. Please choose another table or date.':'Available on this date.';
-const PHONE='971506129150',F=['gname','gdate','gtime','guests','note'],inside=t=>t.zone.includes('ome');
-const localDay=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-let sel=null,hov=null;
-{const seen={},tot={};info.forEach(t=>tot[t.n]=(tot[t.n]||0)+1);info.forEach(t=>{seen[t.n]=(seen[t.n]||0)+1;t.title='Table '+t.n+(tot[t.n]>1?` (${seen[t.n]} of ${tot[t.n]})`:'');
+/* ------------------------------------------------------------ table card */
+const PHONE='971506129150',inside=t=>t.zone.includes('ome');let sel=null,hov=null;
+{const seen={},tot={};info.forEach(t=>tot[t.n]=(tot[t.n]||0)+1);info.forEach(t=>{seen[t.n]=(seen[t.n]||0)+1;t.title='Table '+t.n;t.ref=t.n+(tot[t.n]>1?` (${seen[t.n]} of ${tot[t.n]})`:'');
   t.area=inside(t)?'Inside the dome':t.kind[0]=='R'?(t.x>26?'Round table on the lawn, by the buffet':'Round table by the pool'):t.x>0?'Terrace edge, Burj Khalifa side':t.z>4.5?'Terrace edge, garden side':'Poolside, near the dance floor';});}
 const ringOf=c=>{const m=new THREE.Mesh(new THREE.RingGeometry(.88,1,56),new THREE.MeshBasicMaterial({color:c,transparent:true,toneMapped:false,depthWrite:false}));m.rotation.x=-PI/2;m.visible=false;scene.add(m);return m;};
-const hoverRing=ringOf(0xffffff),selRing=ringOf(0xffc23d),ringTo=(r,t)=>{r.visible=!!t;if(t){r.scale.setScalar(t.kind[0]=='R'?1.95:1.3);r.position.set(t.x,.06,t.z);}};
-const taken=t=>busyT.has(t.id);
-function paint(){info.forEach(t=>t.status=taken(t)?'occupied':t===sel?'booked':'available');drawLabels();ringTo(selRing,sel);}
-function msg(){const v=i=>$(i).value.trim(),d=v('gdate')&&new Date(v('gdate')+'T12:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-  return['Hello B-Heaven, I would like to request a table.',`Table: ${sel.title.slice(6)}, ${sel.area.toLowerCase()}`,`Date: ${d}`,`Time: ${v('gtime')}`,`Guests: ${v('guests')}`,`Name: ${v('gname')}`,v('note')&&`Request: ${v('note')}`].filter(Boolean).join('\n');}
-function link(){if(sel)$('send').href=`https://wa.me/${PHONE}?text=${encodeURIComponent(msg())}`;}
-function openT(t){sel=t;$('back').hidden=true;$('pan').hidden=false;$('pt').textContent=t.title;$('pz').textContent=t.area;$('msg').textContent='';$('avail').textContent=availText();link();paint();tip();}
-function shut(){sel=null;$('back').hidden=true;$('pan').hidden=true;paint();}
-$('close').onclick=shut;addEventListener('keydown',e=>e.key=='Escape'&&shut());$('form').onsubmit=e=>e.preventDefault();
-$('gdate').min=$('gdate').value=localDay();F.forEach(i=>$(i).addEventListener('input',()=>{$('msg').textContent='';link();if(i=='gdate'){$('avail').textContent='Checking this date…';check();}}));
-$('send').onclick=e=>{const no=t=>{e.preventDefault();$('msg').textContent=t;};
-  for(const[i,t]of[['gname','Please add your name.'],['gdate','Please choose a date.'],['gtime','Please choose a time.'],['guests','Please add the number of guests.']])if(!$(i).value.trim()||i=='guests'&&!(+$(i).value>0)){no(t);$(i).focus();return;}
-  if($('gdate').value<localDay())return no('Please choose today or a later date.');if(taken(sel))return no('This table is not available on that date. Please choose another.');link();$('msg').textContent='Opening WhatsApp. Press send there to finish your request.';};
-$('see').onclick=()=>{const t=sel;if(!t)return;setRoof(false);setNums(false);selRing.visible=false;press('views','v','');let q=new V3(0,1.9,inside(t)?-14:-3).sub(new V3(t.x,1.35,t.z));if(inside(t))q.x*=.25;q.normalize();
-  const p=new V3(t.x,1.35,t.z).addScaledVector(q,-1.1);p.y=1.5;const g=p.clone().addScaledVector(q,6);g.y=1.6;if(innerWidth<=860)shutPanel();if(still){camera.position.copy(p);controls.target.copy(g);}else fly={a:camera.position.clone(),b:controls.target.clone(),p,t:g,s:performance.now()};};
-function shutPanel(){$('pan').hidden=true;$('back').textContent=`Continue with ${sel.title}`;$('back').hidden=false;}
-$('back').onclick=()=>openT(sel);
+const hoverRing=ringOf(0xffffff),ringTo=(r,t)=>{r.visible=!!t;if(t){r.scale.setScalar(t.kind[0]=='R'?1.95:1.3);r.position.set(t.x,.06,t.z);}};
+function paint(){info.forEach(t=>t.status='available');drawLabels();}
+function flyTo(p,g){if(still){camera.position.copy(p);controls.target.copy(g);controls.update();fly=null;}else fly={a:camera.position.clone(),b:controls.target.clone(),p,t:g,s:performance.now()};}
+function lookAt_(seat){const t=sel;if(!t)return;setRoof(false);setNums(false);press('views','v','');$('see1').setAttribute('aria-pressed',!seat);$('see2').setAttribute('aria-pressed',seat);camera.fov=seat?50:42;camera.updateProjectionMatrix();
+  const q=new V3(0,1.9,inside(t)?-14:-3).sub(new V3(t.x,1.35,t.z));if(inside(t))q.x*=.25;q.normalize();const tall=camera.aspect<1;
+  if(seat){const p=new V3(t.x,1.35,t.z).addScaledVector(q,-1.1);p.y=1.5;const g=p.clone().addScaledVector(q,6);g.y=1.6;flyTo(p,g);}
+  else{const f=q.clone();f.y=0;f.normalize();const d=(t.kind[0]=='R'?4.3:inside(t)?2.5:3.1)*(tall?1.35:1),p=new V3(t.x,0,t.z).addScaledVector(f,-d);p.y=t.kind[0]=='R'?2.5:2.05;flyTo(p,new V3(t.x,tall?.45:.85,t.z));}}
+function openT(t){sel=t;$('card').hidden=false;$('pt').textContent=t.title;$('pz').textContent=t.area;$('send').href=`https://wa.me/${PHONE}?text=${encodeURIComponent(`Hello B-Heaven, I like table ${t.ref}, ${t.area.toLowerCase()}. Is it available?`)}`;hov=null;tip();lookAt_(false);}
+function shut(){sel=null;$('card').hidden=true;}
+$('close').onclick=()=>{shut();go('hotel');};addEventListener('keydown',e=>e.key=='Escape'&&sel&&$('close').onclick());$('see1').onclick=()=>lookAt_(false);$('see2').onclick=()=>lookAt_(true);
 const mouse=[0,0];
 function tip(){const el=$('tip');ringTo(hoverRing,hov);dom.style.cursor=hov?'pointer':'';if(!hov){el.hidden=true;return;}
-  const h=document.createElement('b'),p=document.createElement('p');h.textContent=hov.title;p.textContent=taken(hov)?'Not available on your date':hov.area;el.replaceChildren(h,p);el.hidden=false;
+  const h=document.createElement('b'),p=document.createElement('p');h.textContent=hov.title;p.textContent=hov.area;el.replaceChildren(h,p);el.hidden=false;
   const q=el.getBoundingClientRect();el.style.left=Math.min(innerWidth-q.width-8,mouse[0]+16)+'px';el.style.top=Math.max(8,Math.min(innerHeight-q.height-8,mouse[1]+16))+'px';}
 function hit(x,y){ray.setFromCamera(new THREE.Vector2(x/innerWidth*2-1,1-y/innerHeight*2),camera);const ok=q=>q.object.userData.n!='GM'&&(open||!inside(q.object.userData));
   if(nums){const l=ray.intersectObjects(labels.children.filter(q=>q.visible),false).filter(ok)[0];if(l)return l.object.userData;}
@@ -658,7 +639,7 @@ dom.addEventListener('pointermove',e=>{if(e.pointerType=='touch'||e.buttons)retu
 dom.addEventListener('pointerleave',()=>{hov=null;tip();});
 dom.addEventListener('pointerdown',e=>{dn=[e.clientX,e.clientY];hov=null;tip();});
 dom.addEventListener('pointerup',e=>{if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>6)return;const t=hit(e.clientX,e.clientY);if(t)openT(t);});
-{const hot=window.claude?.hot;hot?.snapshot?.(()=>({id:sel?.id,v:F.map(i=>$(i).value)}));const back=d=>{if(!d?.v)return;F.forEach((i,k)=>$(i).value=d.v[k]);const t=info.find(q=>q.id==d.id);if(t)openT(t);};if(hot?.ready)hot.ready(back);else back(hot?.data);paint();check();setInterval(()=>{if(!document.hidden)check();},30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check();});}
+paint();
 window.__t={info,hit,openT,project:t=>{const v=new V3(t.x,.7,t.z).project(camera);return[(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight];}};
 function size(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);}
 addEventListener('resize',size);size();

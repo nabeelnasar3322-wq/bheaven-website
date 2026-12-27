@@ -1,6 +1,4 @@
-# B-Heaven table page
+# B-Heaven 3D table preview
 
-Standalone site (Vercel project `bheaven-tables`), separate from bheavendubai.com. Guests: `/`. Staff: `/staff/`.
+Standalone guest page (Vercel project `bheaven-tables`), separate from bheavendubai.com. Static: no bookings, no data stored.
 This branch shares no files or history with `main`; do not merge it.
-
-Staff bookings need: ADMIN_PASSWORD, ADMIN_SECRET and an Upstash Redis store (KV_REST_API_URL, KV_REST_API_TOKEN).
