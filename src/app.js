@@ -571,7 +571,7 @@ function fwTick(t){
   if(fwOn)fwOff=t+5;else if(t>fwOff){fwP.visible=false;fwL.intensity=0;return;}
   touch();fwU.t.value=t;fwU.px.value=renderer.domElement.height/Math.tan(camera.fov*PI/360)/2;fwGlow*=.965;fwL.intensity+=((fwOn?.1:0)+fwGlow*.55-fwL.intensity)*.09;}
 function setFw(v){if(v&&!TR.on&&!sel)tourless();fireworks(v);}
-function tourless(){walkTo(-12.6,-9.4,new V3(2.05,3.9,-1.6));}
+function tourless(){hop(STOPS[STOPS.length-1]);}
 function fireworks(v){fwOn=v;$('fw').setAttribute('aria-pressed',v);if(v){if(mode!='night')setMode('night');fwP.visible=true;fwNext=fwJet=0;fwStep=0;if(still){for(let k=0;k<9;k++){jets(9-k*.12);}for(let k=0;k<6;k++)shell(8.7-k*.25,1.05+(k-2.5)*.16,.24+k%3*.09,300);burst(BJ.x,122,BJ.z,16,8.6,140,5,'peony');fwTick(9.2);fwL.intensity=.2;fwP.visible=true;}}else if(still)fwP.visible=false;}
 /* ------------------------------------------------------------------- views */
 const VIEWS={fire:{p:[-10.6,1.7,-8],t:[.45,4.75,-2.4],f:38},street:{p:[13,-6.6,60],t:[0,5.5,0]},burj:{p:[-10.6,1.7,-8],t:[2.05,3.1,-1.1]},hotel:{p:[7,27,-39],t:[0,0,-4.5]},pool:{p:[3.4,1.75,-15],t:[-.2,2.7,2]},dome:{p:[0,15,-6.5],t:[0,0,6.9],open:1},plan:{p:[0,66,-6.02],t:[0,0,-6],open:1}};
@@ -618,7 +618,7 @@ dom.addEventListener('pointerleave',()=>{hov=null;tip();});
 let walk=false,yaw=0,pitch=0,mv=null,drag=null;const EYE=1.68;
 const dirOf=(y,p)=>new V3(Math.sin(y)*Math.cos(p),Math.sin(p),Math.cos(y)*Math.cos(p));
 const anglesTo=(p,t)=>{const d=t.clone().sub(p).normalize();return[Math.atan2(d.x,d.z),Math.asin(THREE.MathUtils.clamp(d.y,-1,1))];};
-function orbit(){walk=false;mv=null;controls.enabled=true;}
+function orbit(){walk=false;mv=null;if(cut){cut=null;fade(0);}controls.enabled=true;}
 function eye(){const d=camera.getWorldDirection(new V3());[yaw,pitch]=[Math.atan2(d.x,d.z),Math.asin(d.y)];walk=true;controls.enabled=false;fly=null;}
 const ease=t=>t*t*(3-2*t);
 function moveTo(pts,look,o={}){ // pts: V3 way points, look: where to face at the end
@@ -636,48 +636,63 @@ function route(a,b){if(clear_(a,b))return[b];const P=[a,...WP,b],n=P.length,D=Ar
   const o=[];for(let i=n-1;i>0;i=F[i])o.unshift(P[i]);return o;}
 function walkTo(x,z,look,o){const from=[camera.position.x,camera.position.z],low=camera.position.y<3&&camera.position.y>.5,pts=(low&&ok_(...from)?route(from,[x,z]):[[x,z]]).map(p=>new V3(p[0],EYE,p[1]));
   moveTo(pts,look||null,{...o,time:low?0:2.6});if(!look&&mv&&pts.length){const q=pts.length>1?pts[pts.length-2]:camera.position,d=pts[pts.length-1].clone().sub(q);d.y=0;if(d.length()>.6){const[y1]=anglesTo(new V3(),d);mv.dy=((y1-yaw+PI)%(2*PI)+2*PI)%(2*PI)-PI;mv.p1=-.03;}}}
-function step(f,sd){const d=dirOf(yaw+sd*PI/2,0),p=camera.position,x=p.x+d.x*f,z=p.z+d.z*f;if(ok_(x,z))moveTo([new V3(x,EYE,z)],new V3(x,EYE,z).add(dirOf(yaw,pitch)),{time:.35});}
+/* Guests move between named places only: short hops are walked, longer ones cut with a quick fade. */
+let cut=null;const fade=o=>$('fd').style.opacity=o;
+function hop(q,o={}){const at=q.at,c=camera.position,low=walk&&c.y>.5&&c.y<3&&ok_(c.x,c.z);let len=0;
+  if(low){const P=[[c.x,c.z],...route([c.x,c.z],at)];for(let i=1;i<P.length;i++)len+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);}
+  if(low&&len<(o.far||9))return walkTo(...at,q.see,o);
+  if(still)return moveTo([new V3(at[0],EYE,at[1])],q.see,o);
+  mv=null;cut={s:tnow,q,o};}
+function cutTick(now){const t=now-cut.s;if(!cut.hit&&t>=300){cut.hit=1;const{q,o}=cut,e=new V3(q.at[0],EYE,q.at[1]),d=q.see.clone().sub(e);d.y=0;d.normalize();const b=e.clone().addScaledVector(d,-1.5);if(!walk)eye();camera.position.copy(ok_(b.x,b.z)&&clear_([b.x,b.z],q.at)?b:e);[yaw,pitch]=anglesTo(e,q.see);moveTo([e],q.see,{...o,time:1.8});}
+  if(t>=700){cut=null;fade(0);}else fade(t<300?t/300:Math.min(1,(700-t)/340));}
 const spot=ringOf(0xffc23d);spot.scale.setScalar(.45);
-function floorAt(x,y){ray.setFromCamera(new THREE.Vector2(x/innerWidth*2-1,1-y/innerHeight*2),camera);const p=ray.ray.intersectPlane(new THREE.Plane(new V3(0,1,0),0),new V3());return p&&p.distanceTo(camera.position)<(walk?32:140)&&ok_(p.x,p.z)?p:null;}
+function floorAt(x,y){ray.setFromCamera(new THREE.Vector2(x/innerWidth*2-1,1-y/innerHeight*2),camera);const p=ray.ray.intersectPlane(new THREE.Plane(new V3(0,1,0),0),new V3());return p&&p.distanceTo(camera.position)<(walk?32:140)&&Math.abs(p.x)<36&&p.z>-42&&p.z<18?p:null;}
+const near=(x,z)=>{const c=camera.position;return PLACES.filter(q=>!walk||Math.hypot(q.at[0]-c.x,q.at[1]-c.z)>1.2).sort((a,b)=>Math.hypot(a.at[0]-x,a.at[1]-z)-Math.hypot(b.at[0]-x,b.at[1]-z))[0];};
 const busy=()=>!$('intro').hidden||!$('tc').hidden;
 dom.addEventListener('pointerdown',e=>{dn=[e.clientX,e.clientY];drag=walk?[e.clientX,e.clientY]:null;hov=null;tip();spot.visible=false;try{dom.setPointerCapture(e.pointerId);}catch(_){}});
-dom.addEventListener('pointermove',e=>{if(drag&&e.buttons){if(TR.on){if(mv)return void(drag=[e.clientX,e.clientY]);TR.look=1500;}const k=.0042*camera.fov/52;yaw+=(e.clientX-drag[0])*k;pitch=THREE.MathUtils.clamp(pitch+(e.clientY-drag[1])*k,-.9,1.1);drag=[e.clientX,e.clientY];if(mv&&Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>8)mv=null;return;}
-  if(e.pointerType!='touch'&&!e.buttons&&!busy()&&!sel){const p=hov?null:floorAt(e.clientX,e.clientY);spot.visible=!!p;if(p)spot.position.set(p.x,.07,p.z);}});
-dom.addEventListener('pointerup',e=>{const was=dn;drag=dn=null;if(!was||Math.hypot(e.clientX-was[0],e.clientY-was[1])>7||busy())return;const t=hit(e.clientX,e.clientY);if(t)return openT(t);if(sel)return;const p=floorAt(e.clientX,e.clientY);if(p){walkTo(p.x,p.z);spot.visible=true;spot.position.set(p.x,.07,p.z);}});
-dom.addEventListener('wheel',e=>{if(walk&&!busy()&&!mv)step(e.deltaY<0?1.6:-1.6,0);},{passive:true});
-addEventListener('keydown',e=>{const k={ArrowUp:[1.4,0],w:[1.4,0],ArrowDown:[-1.4,0],s:[-1.4,0],a:[1.1,1],d:[-1.1,1]}[e.key];if(TR.on){if(e.key=='Escape')$('end').click();return;}
-  if(!walk||busy()||sel)return;if(k&&!mv)step(...k);if(e.key=='ArrowLeft')yaw+=.12;if(e.key=='ArrowRight')yaw-=.12;});
+dom.addEventListener('pointermove',e=>{if(drag&&e.buttons){if(mv||cut)return void(drag=[e.clientX,e.clientY]);if(TR.on)TR.look=1500;const k=.0042*camera.fov/52;yaw+=(e.clientX-drag[0])*k;pitch=THREE.MathUtils.clamp(pitch+(e.clientY-drag[1])*k,-.9,1.1);drag=[e.clientX,e.clientY];return;}
+  if(e.pointerType!='touch'&&!e.buttons&&!busy()&&!sel){const p=hov?null:floorAt(e.clientX,e.clientY),n=p&&near(p.x,p.z);spot.visible=!!n;if(n)spot.position.set(n.at[0],.07,n.at[1]);}});
+dom.addEventListener('pointerup',e=>{const was=dn;drag=dn=null;if(!was||Math.hypot(e.clientX-was[0],e.clientY-was[1])>7||busy())return;const t=hit(e.clientX,e.clientY);if(t)return openT(t);if(sel)return;const p=floorAt(e.clientX,e.clientY);if(p){const n=near(p.x,p.z);if(n)hop(n);}});
+
+addEventListener('keydown',e=>{if(TR.on){if(e.key=='Escape')$('end').click();return;}
+  if(!walk||busy()||sel||mv||cut)return;if(e.key=='ArrowLeft')yaw+=.12;if(e.key=='ArrowRight')yaw-=.12;});
 /* -------------------------------------------------------------------- tour */
 const v=(x,y,z)=>new V3(x,y,z),STOPS=[
- {h:'Arrive on the red carpet',p:'Past the festive lights and down to the pool terrace.',at:[-11.4,-33],see:v(-9.6,1.9,-14)},
- {h:'The pool terrace',p:'Chrome balls on the water, gold balloons above, and the dome glowing behind.',at:[-6.4,-14.7],see:v(1.2,2.7,0)},
- {h:'Round tables by the pool',p:'Silver linen, candles, mirror balls and a party hat waiting at your seat.',at:[17.9,-10.2],see:v(12.6,.75,-2.6)},
- {h:'Inside the dome',p:'Garlands at the door, warm pendant lights and open views on every side.',at:[0,1.7],see:v(-.5,2.15,12)},
- {h:'The stage across the water',p:'Purple light, the big screen and balloon towers, seen from the front of the dome.',at:[-.2,-1.5],see:v(0,2.5,-19)},
- {h:'The dance floor',p:'Lit from below, between the pool and the poolside tables.',at:[-23.6,-15.6],see:v(-13.5,1.0,-8.2)},
- {h:'The Burj Khalifa view',p:'Look up at midnight. The fireworks are straight ahead.',at:[-12.6,-9.4],see:v(1.2,4.2,-3.4),fire:1},
+ {n:'Red carpet',h:'Arrive on the red carpet',p:'Past the festive lights and down to the pool terrace.',at:[-11.4,-33],see:v(-9.6,1.9,-14)},
+ {n:'Pool',h:'The pool terrace',p:'Chrome balls on the water, gold balloons above, and the dome glowing behind.',at:[-6.4,-14.7],see:v(1.2,2.7,0)},
+ {n:'Pool tables',h:'Round tables by the pool',p:'Silver linen, candles, mirror balls and a party hat waiting at your seat.',at:[17.9,-10.2],see:v(12.6,.75,-2.6)},
+ {n:'Dome',h:'Inside the dome',p:'Garlands at the door, warm pendant lights and open views on every side.',at:[0,1.7],see:v(-.5,2.15,12)},
+ {n:'Stage view',h:'The stage across the water',p:'Purple light, the big screen and balloon towers, seen from the front of the dome.',at:[-.2,-1.5],see:v(0,2.5,-19)},
+ {n:'Dance floor',h:'The dance floor',p:'Lit from below, between the pool and the poolside tables.',at:[-23.6,-15.6],see:v(-13.5,1.0,-8.2)},
+ {n:'Burj view',h:'The Burj Khalifa view',p:'Look up at midnight. The fireworks are straight ahead.',at:[-12.6,-9.4],see:v(1.2,4.2,-3.4),fire:1},
 ];
-const TR={on:false,i:0,t:0,auto:true,look:0},HOLD=6500;
+const PLACES=[...STOPS,{n:'Garden side tables',at:[-14.2,3.6],see:v(-21,.9,8)},{n:'Burj side tables',at:[11.6,3],see:v(17,1.1,8)}];
+/* Two fixed buttons: the places before and after this one, on a loop round the venue. */
+const LOOP=['Red carpet','Pool','Stage view','Dome','Pool tables','Burj side tables','Burj view','Garden side tables','Dance floor'].map(n=>PLACES.find(q=>q.n==n)),ways=[-1,1].map(s=>{const b=document.createElement('button');b.hidden=true;b.onclick=()=>hop(b.q);$('pl').append(b);return b;});
+function tags(){const show=walk&&!TR.on&&!sel&&!mv&&!cut&&!busy(),c=camera.position;let h=0;if(show)LOOP.forEach((q,i)=>{const D=o=>Math.hypot(o.at[0]-c.x,o.at[1]-c.z);if(D(q)<D(LOOP[h]))h=i;});
+  ways.forEach((b,i)=>{if(b.hidden==show)b.hidden=!show;if(!show)return;const q=LOOP[(h+(i?1:LOOP.length-1))%LOOP.length];if(b.q!=q){b.q=q;b.textContent=i?q.n+' ›':'‹ '+q.n;}});}
+const TR={on:false,i:0,t:0,auto:true,look:0},HOLD=6000;
 STOPS.forEach((q,i)=>{const b=document.createElement('span');b.innerHTML='<i><b></b></i>';$('bars').append(b);});
 const bars=[...$('bars').querySelectorAll('b')];
-function tourGo(i){if(i<0)i=0;if(i>=STOPS.length)return finish();const q=STOPS[i],first=!TR.on||camera.position.y>4||camera.position.y<0;TR.on=true;TR.i=i;TR.t=-1;document.body.classList.add('tour');$('tc').hidden=false;$('ui').hidden=true;$('intro').hidden=true;document.body.classList.remove('intro');shut();setNums(false);spot.visible=false;
+function tourGo(i){if(i<0)i=0;if(i>=STOPS.length)return finish();const q=STOPS[i];TR.on=true;TR.i=i;TR.t=-1;document.body.classList.add('tour');$('tc').hidden=false;$('ui').hidden=true;$('intro').hidden=true;document.body.classList.remove('intro');shut();setNums(false);spot.visible=false;
   $('tt').textContent=q.h;$('tp').textContent=q.p;bars.forEach((b,k)=>b.style.width=k<i?'100%':'0');
   if(!!q.fire!==fwOn)fireworks(!!q.fire);const o={done:()=>{TR.t=0;}};
-  if(camera.position.y<0){if(!walk)eye();const a=camera.position;moveTo([v(a.x*.6+12,8,42),v(25,15,12),v(19,12,-14),v(1,7,-24),v(q.at[0],EYE,q.at[1])],q.see,{...o,time:8.5,via:v(0,2.6,1)});}else walkTo(q.at[0],q.at[1],q.see,o);}
+  hop(q,{...o,far:i==1?22:9});}
 function finish(){TR.on=false;document.body.classList.remove('tour');$('tc').hidden=true;$('ui').hidden=false;if(fwOn)fireworks(false);allTables();}
 function allTables(){shut();$('ui').hidden=false;go('hotel');setNums(true);}
-function explore(){$('intro').hidden=true;document.body.classList.remove('intro');$('ui').hidden=false;setNums(true);go('hotel');}
+function explore(){$('intro').hidden=true;document.body.classList.remove('intro');$('ui').hidden=false;setNums(true);hop(STOPS[1]);}
 $('tour').onclick=()=>{TR.auto=true;tourGo(0);};$('map').onclick=()=>{shut();if(!still)setNums(true);go('plan');};
 $('end').onclick=()=>{TR.on=false;document.body.classList.remove('tour');$('tc').hidden=true;$('ui').hidden=false;if(fwOn)fireworks(false);setNums(true);};
 let introT=0;
 function moveCam(now,dt){
   if(!$('intro').hidden&&!still){introT+=dt;const a=Math.sin(introT*.00011)*.33;const tall=camera.aspect<1,R=tall?104:62,A=tall?a*.35+.05:a+.21;camera.position.set(Math.sin(A)*R,-6.4+3*(1-Math.cos(introT*.00009)),Math.cos(A)*R);controls.target.set(0,tall?-3:5.5,0);}
+  if(cut)cutTick(now);
   if(mv){const t=Math.min(1,(now-mv.s)/mv.d),k=ease(t);if(mv.c)camera.position.copy(mv.c.getPointAt(k));else camera.position.lerp(mv.end,k);if(mv.via){const q=THREE.MathUtils.smoothstep(k,.6,1),[y,p]=anglesTo(camera.position,mv.via.clone().lerp(mv.see,q)),w=Math.min(1,t*5);yaw=mv.y0+(((y-mv.y0+PI)%(2*PI)+2*PI)%(2*PI)-PI)*w;pitch=mv.p0+(p-mv.p0)*w;}else{yaw=mv.y0+mv.dy*k;pitch=mv.p0+(mv.p1-mv.p0)*k;}if(t==1){const d=mv.done;mv=null;d?.();}}
-  else if(TR.on&&TR.t>=0){if(TR.look>0){if(!drag)TR.look-=dt;}else if(TR.auto){TR.t+=dt;yaw+=dt*.000012;}bars[TR.i].style.width=Math.min(100,TR.t/HOLD/(TR.i==STOPS.length-1&&TR.auto?2:1)*100)+'%';if(TR.t>=HOLD&&TR.auto&&(TR.i<STOPS.length-1||TR.t>HOLD*2))tourGo(TR.i+1);}
+  else if(!cut&&TR.on&&TR.t>=0){if(TR.look>0){if(!drag)TR.look-=dt;}else if(TR.auto){TR.t+=dt;yaw+=dt*.000012;}bars[TR.i].style.width=Math.min(100,TR.t/HOLD/(TR.i==STOPS.length-1&&TR.auto?2:1)*100)+'%';if(TR.t>=HOLD&&TR.auto&&(TR.i<STOPS.length-1||TR.t>HOLD*2))tourGo(TR.i+1);}
   if(walk){const F=TR.on&&STOPS[TR.i].fire&&TR.t>=0?34:52,df=F-camera.fov;if(Math.abs(df)>.05){camera.fov+=still?df:df*Math.min(1,dt*.0016);camera.updateProjectionMatrix();}camera.lookAt(camera.position.clone().add(dirOf(yaw,pitch)));}}
 paint();loadBooked();setInterval(()=>!document.hidden&&loadBooked(),60000);document.addEventListener('visibilitychange',()=>!document.hidden&&loadBooked());
 window.__cam=()=>[...camera.position.toArray(),yaw,pitch].map(q=>+q.toFixed(1));
-window.__routes=()=>{let n=[];const P=[...STOPS.map(q=>q.at),[0,6],[-20,3],[20,8]];for(const a of P)for(const b of P){const c=[a,...route(a,b)];for(let i=1;i<c.length;i++)if(!clear_(c[i-1],c[i]))n.push([c[i-1],c[i]].join(">"));}return[n.length,[...new Set(n)].slice(0,8).join(" ; "),P.map(q=>ok_(...q)).join()];};
+window.__routes=()=>{let n=[];const P=PLACES.map(q=>q.at);for(const a of P)for(const b of P){const c=[a,...route(a,b)];for(let i=1;i<c.length;i++)if(!clear_(c[i-1],c[i]))n.push([c[i-1],c[i]].join(">"));}return[n.length,[...new Set(n)].slice(0,8).join(" ; "),P.map(q=>ok_(...q)).join()];};
 window.__t={info,hit,openT,project:t=>{const v=new V3(t.x,.7,t.z).project(camera);return[(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight];}};
 let slow=0,nf=0,ratio=Math.min(devicePixelRatio,1.75);
 function tune(dt){nf++;slow+=dt;if(nf==45){const a=slow/nf;nf=slow=0;if(a>27&&ratio>.8){ratio=Math.max(.8,ratio*.82);renderer.setPixelRatio(ratio);size();}}}
@@ -695,13 +710,13 @@ function draw(now){
   labels.children.forEach(s=>{const d=s.position.distanceTo(c),k=THREE.MathUtils.clamp(d*.034,.55,1.75);const vip=s.userData.n=='GM';s.scale.set(vip?k*2.1:k,vip?k*.525:k/2,1);s.visible=(open||!s.userData.zone.includes('ome')||walk)&&(!walk||d<15);});
   if(!still){water.material.uniforms.time.value=now/1000;if(fwP.visible)fwTick(now/1000);}
   if(cubeDue&&!window.__stub){do shine();while(cubeDue&&window.__all);}
-  renderer.render(scene,camera);if(!document.hidden&&dt)tune(dt);
+  tags();renderer.render(scene,camera);if(!document.hidden&&dt)tune(dt);
 }
 setMode('night');setNums(false);go('street',true);
 const q=new URLSearchParams(location.search);
 window.__fire=(T,m)=>{let t=100;setMode('night');setFw(true);setNums(false);if(m){go(m,true);}else go('fire',true);const p=renderer.render;renderer.render=()=>{};while(t<100+T){t+=1/30;draw(t*1000);}renderer.render=p;draw(t*1000);};
 if(location.hash=='#fireworks')setTimeout(()=>{TR.auto=false;tourGo(STOPS.length-1);},300);
-window.__draw=()=>draw(1234);window.__fly=()=>{if(fly){camera.position.copy(fly.p);controls.target.copy(fly.t);fly=null;}};
+window.__places=PLACES.map(q=>q.at);window.__draw=()=>draw(1234);window.__fly=()=>{if(fly){camera.position.copy(fly.p);controls.target.copy(fly.t);fly=null;}};
 window.__shot=(v,m,n=true)=>{setMode(m);setNums(n);go(v,true);draw(1234);return[renderer.info.render.calls,renderer.info.render.triangles];};
 window.__run=(ms,at=tnow)=>{window.__stub=1;const p=renderer.render;renderer.render=()=>{};for(let t=at;t<at+ms;t+=33)draw(t);renderer.render=p;window.__stub=0;draw(tnow+1);};
 (async()=>{

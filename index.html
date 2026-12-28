@@ -13,7 +13,7 @@
 <meta property="og:url" content="https://bheaven-tables.vercel.app/"><meta property="og:image" content="https://bheaven-tables.vercel.app/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.ico">
-<link rel="modulepreload" href="/app.22079a91e2.js">
+<link rel="modulepreload" href="/app.ece0e6f3fc.js">
 <link rel="preload" as="image" href="/poster-tall.jpg" media="(max-aspect-ratio:1/1)" fetchpriority="high">
 <link rel="preload" as="image" href="/poster.jpg" media="not all and (max-aspect-ratio:1/1)" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -54,6 +54,7 @@ input:focus-visible,textarea:focus-visible{outline:3px solid #ffd75e;outline-off
 #card .x{position:absolute;right:4px;top:4px;width:44px;padding:0;font-size:22px}.act{display:flex;gap:8px;margin-top:10px}.seg2{display:flex;flex:1.15;gap:2px;background:#e2dbcf;border-radius:10px;padding:2px}.seg2 button{flex:1;padding:0 6px;font-size:14px}#card .seg2 button[aria-pressed=true]{background:#152030;color:#fff}
 #card a{flex:1;display:grid;place-items:center;border-radius:10px;padding:0 10px;min-height:48px;background:#0f6b4f;color:#fff;font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap}#card a:hover{background:#0b5740}#card a:focus-visible{outline:3px solid #2f6fd0;outline-offset:2px}
 @media(max-width:860px){#card{top:auto;bottom:max(10px,env(safe-area-inset-bottom));left:10px;right:10px;width:auto}body:has(#card:not([hidden])) #ui,body:has(#card:not([hidden])) #top p{display:none}}
+#fd{position:fixed;inset:0;background:#070a12;opacity:0;pointer-events:none;z-index:1}#pl{position:fixed;inset:0;pointer-events:none;z-index:2;overflow:hidden}#pl{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;padding:0 12px 138px}@media(min-width:861px){#pl{padding:0 20px 24px}}#pl button{pointer-events:auto;min-height:48px;padding:0 16px;border-radius:24px;background:#f7f3ec;color:#152030;font-weight:700;font-size:15px;box-shadow:0 4px 18px #0008}#pl button:hover{background:#fff}
 #intro{position:fixed;inset:0;z-index:5;display:flex;align-items:flex-end;justify-content:center;padding:0 20px max(7vh,28px);background:linear-gradient(#0a101800 35%,#0a1018f2 88%);text-align:center}
 #intro h2{margin:0;font-size:clamp(30px,6vw,50px);font-weight:600;line-height:1.08}#intro p{margin:12px auto 22px;max-width:34em;font-size:17px}
 .big{min-height:54px;padding:0 28px;border-radius:12px;font-size:17px;background:#f3ead9;color:#152030;margin:5px}.big:hover{background:#fff}.two_{background:#ffffff26;color:#fff}.two_:hover{background:#ffffff40}
@@ -68,7 +69,7 @@ body.tour #top p,body.intro #top{display:none}
 </style>
 </head>
 <body class="intro">
-<div id="top"><h1>B·HEAVEN</h1><p id="info">Tap the floor to walk, tap a table to see it</p></div>
+<div id="top"><h1>B·HEAVEN</h1><p id="info">Tap a table to see it, drag to look around</p></div>
 <div id="tip" hidden></div>
 <section id="card" hidden aria-label="Table">
   <button class="x" id="close" aria-label="Close">×</button><h2 id="pt"></h2><p id="pz"></p>
@@ -77,7 +78,7 @@ body.tour #top p,body.intro #top{display:none}
 </section>
 <section id="intro"><div><h2>Step inside B·HEAVEN</h2><p>Walk the red carpet, the pool and the dome, and see your table before you arrive.</p>
   <button id="go1" class="big">Start the tour</button><button id="go2" class="big two_">Explore on my own</button><p id="st" role="status">Loading the 3D view…</p></div></section>
-<section id="tc" hidden aria-label="Guided tour"><div id="bars" aria-hidden="true"></div><div class="tx" aria-live="polite"><h2 id="tt"></h2><p id="tp"></p></div>
+<div id="pl"></div><div id="fd"></div><section id="tc" hidden aria-label="Guided tour"><div id="bars" aria-hidden="true"></div><div class="tx" aria-live="polite"><h2 id="tt"></h2><p id="tp"></p></div>
   <div class="tb"><button id="end">Leave tour</button></div></section>
 <div id="ui" hidden>
   <div class="g"><button id="tour">Tour</button><button id="map">All tables</button></div>
@@ -90,6 +91,6 @@ body.tour #top p,body.intro #top{display:none}
 addEventListener('error',e=>{const l=document.getElementById('load');if(e.target&&(e.target.tagName=='LINK'||e.target.tagName=='IMG'))return;if(l&&!l.dataset.f){l.style.background='#20344d';l.dataset.f=1;const d=document.createElement('div'),p=document.createElement('p'),k=document.createElement('a');p.textContent='The 3D view cannot open on this device. You can still request a table with us directly.';k.textContent='Request a table on WhatsApp';k.href='https://wa.me/971506129150?text='+encodeURIComponent('Hello B-Heaven, I would like to request a table.');k.style.cssText='display:inline-block;background:#f3ead9;color:#152030;font-weight:600;text-decoration:none;padding:14px 22px;border-radius:10px';d.append(p,k);l.replaceChildren(d);l.style.zIndex=9;}},true);
 var want='';for(const i of['go1','go2'])document.getElementById(i).onclick=()=>{want=i;document.getElementById('st').textContent='Almost ready…';};
 </script>
-<script type="module" src="/app.22079a91e2.js"></script>
+<script type="module" src="/app.ece0e6f3fc.js"></script>
 </body>
 </html>
