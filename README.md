@@ -7,3 +7,5 @@ Standalone site (Vercel project `bheaven-tables`), separate from bheavendubai.co
 - Forgotten staff password: delete `auth.json` in the Blob store and set a new setup code hash in `api/_lib.js`.
 
 This branch shares no files or history with `main`; do not merge it.
+
+`app.<hash>.js` is the minified build of `src/app.js` plus three.js (licence in `THREE-LICENSE`), bundled with esbuild.
